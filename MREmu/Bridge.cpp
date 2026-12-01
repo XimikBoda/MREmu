@@ -148,6 +148,13 @@ namespace Bridge {
 		}
 	};
 
+#if __cplusplus >= 201703L || (defined(_MSVC_LANG) && _MSVC_LANG >= 201703L)
+	template <typename Ret, typename... Args, Ret(*Func)(Args...) noexcept>
+	struct ApiWrapper<Ret(*)(Args...) noexcept, Func>
+		: ApiWrapper<Ret(*)(Args...), static_cast<Ret(*)(Args...)>(Func)> {
+	};
+#endif
+
 	template <auto Func>
 	constexpr auto wrap_api() {
 		return ApiWrapper<decltype(Func), Func>::call;

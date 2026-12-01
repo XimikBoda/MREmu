@@ -364,6 +364,7 @@ FodyWeavers.xsd
 
 .vscode
 build/
+build64/
 
 Android/.gradle
 Android/.idea
