@@ -72,6 +72,17 @@ const std::map<sf::Keyboard::Key, int> key_to_key =
 	{sf::Keyboard::Escape,		VM_KEY_RIGHT_SOFTKEY},
 
 
+    {sf::Keyboard::Num1,		VM_KEY_NUM1},
+    {sf::Keyboard::Num2,		VM_KEY_NUM2},
+    {sf::Keyboard::Num3,		VM_KEY_NUM3},
+    {sf::Keyboard::Num4,		VM_KEY_NUM4},
+    {sf::Keyboard::Num5,		VM_KEY_NUM5},
+    {sf::Keyboard::Num6,		VM_KEY_NUM6},
+    {sf::Keyboard::Num7,		VM_KEY_NUM7},
+    {sf::Keyboard::Num8,		VM_KEY_NUM8},
+	{sf::Keyboard::Num9,		VM_KEY_NUM9},
+	{sf::Keyboard::Num0,		VM_KEY_NUM0},
+
 	{sf::Keyboard::F2,			MREMU_KEY_PRINTSCREEN},
 };
 

@@ -13,7 +13,8 @@ void Device::process_events() {
 	sf::Event event;
 	while (win.pollEvent(event)) {
 		keyboard.event(event);
-		menubar.event(event);
+		if (enable_menubar)
+			menubar.event(event);
 		touch.sf_event(event);
 		switch (event.type) {
 		case sf::Event::Closed:
@@ -42,6 +43,10 @@ void Device::update_size() {
 
 	int menubar_height = menubar.getHeight();
 
+	enable_menubar = true;
+	if (win.getSize().x == 240 && win.getSize().y == 320)
+		menubar_height = 0, enable_menubar = false;
+
 	float scale_x = win.getSize().x / (float)graphic.width;
 	float scale_y = win.getSize().y / (float)(graphic.height + menubar_height);
 
@@ -65,7 +70,8 @@ void Device::update_size() {
 
 void Device::draw() {
 	keyboard.draw(&win);
-	menubar.draw(&win);
+	if (enable_menubar)
+		menubar.draw(&win);
 
 	screen_sp.setTexture(Graphic::getPtr()->screen_tex, true);
 	win.draw(screen_sp);

@@ -51,6 +51,8 @@ AndroidIme::AndroidIme()
 }
 
 AndroidIme::~AndroidIme() {
+    close();
+
     if (vm_ && activityClass_) {
         JniScope jni(vm_);
         if (jni.env) {

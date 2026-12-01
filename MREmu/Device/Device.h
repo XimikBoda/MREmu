@@ -9,6 +9,8 @@ class Device {
 	Touch touch;
 	KeyboardControl keyboardControl;
 
+	bool enable_menubar = true;
+
 	sf::RenderWindow& win;
 
 	sf::Sprite screen_sp;
