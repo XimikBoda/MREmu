@@ -1,6 +1,26 @@
 apply plugin: 'com.android.application'
 apply plugin: 'org.jetbrains.kotlin.android'
 
+def getGitOutput = { String... cmd ->
+    try {
+        return providers.exec {
+            workingDir file('../..')
+            commandLine cmd
+            ignoreExitValue = true
+        }.standardOutput.asText.get().trim()
+    } catch (Exception ignored) {
+        return ""
+    }
+}
+
+def versionFile = file('../../VERSION')
+def appVersionBase = versionFile.exists() ? versionFile.text.trim() : '0.0.0'
+def isNightly = project.hasProperty('isNightly')
+def gitHash = getGitOutput('git', 'rev-parse', '--short', 'HEAD') ?: 'unknown'
+def commitCountStr = getGitOutput('git', 'rev-list', '--count', 'HEAD')
+def appVersionCode = commitCountStr.isInteger() ? commitCountStr.toInteger() : 1
+def appVersionName = isNightly ? "${appVersionBase}-nightly.${gitHash}" : appVersionBase
+
 android {
     namespace "com.ximikboda.mremu"
     compileSdkVersion 36
@@ -10,6 +30,9 @@ android {
         applicationId = 'com.ximikboda.mremu'
         minSdkVersion 21
         targetSdkVersion 36
+        versionCode appVersionCode
+        versionName appVersionName
+
         externalNativeBuild {
             cmake {
                 arguments '-DANDROID_STL=c++_static'

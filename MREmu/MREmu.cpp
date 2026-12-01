@@ -25,6 +25,8 @@
 #include "MREngine/CharSet.h"
 #include <cmdparser.hpp>
 
+#include "version.h"
+
 #include "NativeApps/Menu/AppSelector.h"
 
 #ifdef WIN32
@@ -77,6 +79,8 @@ int main(int argc, char** argv) {
     spdlog::set_default_logger(android_logger);
 #endif
 
+	spdlog::info("MREmu {}-{}", APP_VERSION_STR, APP_GIT_HASH);
+
     AppManager appManager;
 
 #ifdef BUILTIN_GDB
@@ -107,7 +111,7 @@ int main(int argc, char** argv) {
 #else // Not ANDROID
 
 #ifdef DEBUG_WINDOW
-	sf::RenderWindow win_debug(sf::VideoMode(1000, 600), "MREmu Debug");
+	sf::RenderWindow win_debug(sf::VideoMode(1000, 600), std::string("MREmu Debug ") + APP_VERSION_STR + '-' + APP_GIT_HASH);
 	win_debug.setFramerateLimit(60);
 	ImGui::SFML::Init(win_debug);
 #endif

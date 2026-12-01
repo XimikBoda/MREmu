@@ -48,6 +48,8 @@ target_link_libraries(MREmu MREngine)
 target_link_libraries(MREmu NativeApps)
 target_link_libraries(MREmu Device)
 
+target_include_directories(MREmu PRIVATE "${GENERATED_DIR}")
+
 if(BUILTIN_GDB)
     target_link_libraries(MREmu sfml-network)
     target_compile_definitions(MREmu PRIVATE BUILTIN_GDB)
@@ -69,6 +71,25 @@ if (ANDROID)
 	add_library(AL SHARED IMPORTED) 
 	set_target_properties(AL PROPERTIES IMPORTED_LOCATION "${PROJECT_SOURCE_DIR}/deps/SFML/extlibs/libs-android/${CMAKE_ANDROID_ARCH_ABI}/libopenal.so")
 	target_link_libraries(MREmu AL)
+endif()
+
+if(WIN32)
+    configure_file(
+        "${CMAKE_SOURCE_DIR}/cmake/app.rc.in"
+        "${GENERATED_DIR}/app.rc"
+        @ONLY
+    )
+    configure_file(
+        "${CMAKE_SOURCE_DIR}/cmake/app.manifest.in"
+        "${GENERATED_DIR}/app.manifest"
+        @ONLY
+    )
+
+    target_sources(MREmu PRIVATE "${GENERATED_DIR}/app.rc")
+
+    if(MSVC)
+        target_sources(MREmu PRIVATE "${GENERATED_DIR}/app.manifest")
+    endif()
 endif()
 
 add_subdirectory (MREngine)

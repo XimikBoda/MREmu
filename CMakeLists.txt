@@ -3,6 +3,39 @@ set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 
 project ("MREmu")
 
+file(READ "${CMAKE_SOURCE_DIR}/VERSION" APP_VERSION_RAW)
+string(STRIP "${APP_VERSION_RAW}" APP_VERSION_BASE)
+
+string(REPLACE "." ";" VERSION_LIST "${APP_VERSION_BASE}")
+list(GET VERSION_LIST 0 APP_VERSION_MAJOR)
+list(GET VERSION_LIST 1 APP_VERSION_MINOR)
+list(GET VERSION_LIST 2 APP_VERSION_PATCH)
+
+execute_process(
+    COMMAND git rev-parse --short HEAD
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+    OUTPUT_VARIABLE GIT_HASH
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+    ERROR_QUIET
+)
+if(NOT GIT_HASH)
+    set(GIT_HASH "unknown")
+endif()
+
+option(IS_NIGHTLY "Build as nightly version" OFF)
+if(IS_NIGHTLY)
+    set(APP_VERSION_FULL "${APP_VERSION_BASE}-nightly.${GIT_HASH}")
+else()
+    set(APP_VERSION_FULL "${APP_VERSION_BASE}")
+endif()
+
+set(GENERATED_DIR "${CMAKE_BINARY_DIR}/generated")
+configure_file(
+    "${CMAKE_SOURCE_DIR}/cmake/version.h.in"
+    "${GENERATED_DIR}/version.h"
+    @ONLY
+)
+
 # Enable Hot Reload for MSVC compilers if supported.
 if (POLICY CMP0141)
   cmake_policy(SET CMP0141 NEW)
