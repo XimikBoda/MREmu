@@ -6,6 +6,7 @@ import android.text.Editable
 import android.text.InputFilter
 import android.text.InputType
 import android.text.TextWatcher
+import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.BaseInputConnection
 import android.view.inputmethod.EditorInfo
@@ -25,11 +26,18 @@ class ImeController(
     )
 
     private var isSyncingFromNative = false
+    private var isOpen = false
 
     private val hiddenEditText = object : EditText(activity) {
+        override fun onCheckIsTextEditor(): Boolean = isOpen
+
+        override fun onCreateInputConnection(outAttrs: EditorInfo): android.view.inputmethod.InputConnection? {
+            return if (isOpen) super.onCreateInputConnection(outAttrs) else null
+        }
+
         override fun onSelectionChanged(selStart: Int, selEnd: Int) {
             super.onSelectionChanged(selStart, selEnd)
-            if (!isSyncingFromNative && text != null) {
+            if (!isSyncingFromNative && isOpen && text != null) {
                 val editable = text
                 val compStart = BaseInputConnection.getComposingSpanStart(editable)
                 val compEnd = BaseInputConnection.getComposingSpanEnd(editable)
@@ -37,8 +45,9 @@ class ImeController(
             }
         }
     }.apply {
-        isFocusable = true
-        isFocusableInTouchMode = true
+        visibility = View.GONE
+        isFocusable = false
+        isFocusableInTouchMode = false
         alpha = 0f
         translationX = -10000f
         imeOptions = EditorInfo.IME_FLAG_NO_EXTRACT_UI or EditorInfo.IME_FLAG_NO_FULLSCREEN
@@ -62,12 +71,21 @@ class ImeController(
     }
 
     init {
-        activity.addContentView(hiddenEditText, ViewGroup.LayoutParams(1, 1))
+        //activity.addContentView(hiddenEditText, ViewGroup.LayoutParams(1, 1))
     }
 
     fun open(initialText: String, maxSize: Int, inputTypeFlags: Int) {
         activity.runOnUiThread {
+            isOpen = true
             isSyncingFromNative = true
+
+            if (hiddenEditText.parent == null) {
+                activity.addContentView(hiddenEditText, ViewGroup.LayoutParams(1, 1))
+            }
+
+            hiddenEditText.visibility = View.VISIBLE
+            hiddenEditText.isFocusable = true
+            hiddenEditText.isFocusableInTouchMode = true
 
             hiddenEditText.filters = if (maxSize > 0) {
                 arrayOf(InputFilter.LengthFilter(maxSize))
@@ -87,15 +105,25 @@ class ImeController(
 
             hiddenEditText.requestFocus()
             val imm = activity.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+            imm.restartInput(hiddenEditText)
             imm.showSoftInput(hiddenEditText, InputMethodManager.SHOW_IMPLICIT)
         }
     }
 
     fun close() {
         activity.runOnUiThread {
+            isOpen = false
             val imm = activity.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
             imm.hideSoftInputFromWindow(hiddenEditText.windowToken, 0)
+            imm.restartInput(hiddenEditText)
+
             hiddenEditText.clearFocus()
+            hiddenEditText.isFocusable = false
+            hiddenEditText.isFocusableInTouchMode = false
+            hiddenEditText.visibility = View.GONE
+
+            (hiddenEditText.parent as? ViewGroup)?.removeView(hiddenEditText)
+
             onImeClosed()
         }
     }
