@@ -52,7 +52,7 @@ const std::map<sf::Keyboard::Key, int> key_to_key =
 	{sf::Keyboard::RShift,		VM_KEY_RIGHT_SOFTKEY},
 	{sf::Keyboard::Enter,		VM_KEY_OK},
 	{sf::Keyboard::BackSpace,	VM_KEY_CLEAR},
-	{sf::Keyboard::Escape,		VM_KEY_BACK},
+	//{sf::Keyboard::Escape,		VM_KEY_BACK},
 	{sf::Keyboard::Numpad7,		VM_KEY_NUM1},
 	{sf::Keyboard::Numpad8,		VM_KEY_NUM2},
 	{sf::Keyboard::Numpad9,		VM_KEY_NUM3},
@@ -67,6 +67,10 @@ const std::map<sf::Keyboard::Key, int> key_to_key =
 	{sf::Keyboard::Multiply,	VM_KEY_POUND},
 	{sf::Keyboard::Add,			VM_KEY_VOL_UP},
 	{sf::Keyboard::Subtract,	VM_KEY_VOL_DOWN},
+
+	{sf::Keyboard::Menu,		VM_KEY_LEFT_SOFTKEY},
+	{sf::Keyboard::Escape,		VM_KEY_RIGHT_SOFTKEY},
+
 
 	{sf::Keyboard::F2,			MREMU_KEY_PRINTSCREEN},
 };

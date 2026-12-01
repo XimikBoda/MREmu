@@ -1,6 +1,6 @@
 [submodule "SFML"]
 	path = deps/SFML
-	url = https://github.com/SFML/SFML.git
+	url = https://github.com/XimikBoda/SFML
 [submodule "unicorn"]
 	path = deps/unicorn
 	url = https://github.com/XimikBoda/unicorn.git
