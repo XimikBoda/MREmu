@@ -138,15 +138,12 @@ jobs:
 
       - name: Package
         run: |
-          mkdir -p dist
-          cp bin/MREmu dist/
-          cp -L /usr/lib/x86_64-linux-gnu/libopenal.so.1 dist/
-          tar -czf "MREmu-${{ needs.prepare.outputs.version_full }}-linux-x86_64.tar.gz" -C dist .
+          cp bin/MREmu "MREmu-${{ needs.prepare.outputs.version_full }}-linux-x86_64"
 
       - uses: actions/upload-artifact@v4
         with:
           name: linux-build
-          path: MREmu-*-linux-x86_64.tar.gz
+          path: MREmu-*-linux-x86_64
           retention-days: 1
 
   build-android:
@@ -238,6 +235,7 @@ jobs:
         with:
           tag_name: ${{ needs.prepare.outputs.tag }}
           name: ${{ needs.prepare.outputs.is_nightly == 'ON' && 'Nightly Build' || needs.prepare.outputs.tag }}
+          draft: ${{ needs.prepare.outputs.is_nightly == 'OFF' }}
           prerelease: ${{ needs.prepare.outputs.is_nightly == 'ON' }}
           generate_release_notes: ${{ needs.prepare.outputs.is_nightly == 'OFF' }}
           files: artifacts/*
