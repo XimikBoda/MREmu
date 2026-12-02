@@ -103,7 +103,7 @@ jobs:
 
   build-linux:
     needs: prepare
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
@@ -116,7 +116,7 @@ jobs:
             build-essential cmake ninja-build \
             libx11-dev libxrandr-dev libxcursor-dev libxi-dev \
             libudev-dev libgl1-mesa-dev libopenal-dev \
-            libflac-dev libvorbis-dev libfreetype-dev
+            libflac-dev libvorbis-dev libfreetype-dev libogg-dev
 
       - name: Restore MRE SDK
         uses: actions/cache/restore@v4
@@ -189,7 +189,7 @@ jobs:
           fi
 
       - name: Build APK
-        working-directory: android
+        working-directory: Android
         env:
           MRE_SDK: ${{ github.workspace }}/mre-sdk/app
           KEYSTORE_FILE: ${{ runner.temp }}/release.jks
