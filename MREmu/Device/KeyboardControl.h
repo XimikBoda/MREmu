@@ -5,7 +5,7 @@
 #include <SFML/System/Clock.hpp>
 
 #ifdef ANDROID
-#include "../jni/Vibration.h"
+#include <Vibration.h>
 #endif
 
 #define MREMU_KEY_SEND			(VM_KEY_QWERTY_MENU + 1)

@@ -4,7 +4,7 @@
 #include <jni.h>
 #include "AppContext.h"
 #include "AppManagerEvents.h"
-#include "MREngine/IO.h"
+#include "MREApi/IO.h"
 #include <atomic>
 #include <SFML/Window.hpp>
 #include <SFML/Graphics.hpp>
