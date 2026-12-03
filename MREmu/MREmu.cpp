@@ -21,8 +21,8 @@
 
 #include "Device/Device.h"
 
-#include "MREngine/SIM.h"
-#include "MREngine/CharSet.h"
+#include "MREApi/SIM.h"
+#include "MREApi/CharSet.h"
 #include <cmdparser.hpp>
 
 #include "version.h"

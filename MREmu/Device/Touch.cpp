@@ -1,6 +1,6 @@
 #include "Touch.h"
-#include "../MREngine/IO.h"
-#include "../AppContext.h"
+#include <MREApi/IO.h>
+#include <AppContext.h>
 #include <SFML/Graphics/Texture.hpp>
 #include <vmio.h>
 

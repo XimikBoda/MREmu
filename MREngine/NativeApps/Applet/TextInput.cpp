@@ -1,9 +1,8 @@
 #include "TextInput.h"
 #include "../../AppContext.h"
 #include "../../AppManagerEvents.h"
-#include "../../MREngine/IO.h"
-#include "../../MREngine/CharSet.h"
-#include "../../jni/AndroidIme.h"
+#include "../../MREApi/IO.h"
+#include "../../MREApi/CharSet.h"
 #include "../GUI/Engine.h"
 #include "../GUI/View/Text.h"
 #include "../GUI/View/Image.h"
@@ -12,6 +11,7 @@
 #include "../GUI/Container/VerticalList.h"
 #include "../GUI/Container/VerticalScroll.h"
 #include "../GUI/Base.h"
+#include <AndroidIme.h>
 #include <vmgraph_fix.h>
 #include <vmmissing.h>
 #include <vmio.h>

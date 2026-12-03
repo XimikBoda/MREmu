@@ -1,6 +1,6 @@
-#include "../AppManager.h"
-#include "../AppContext.h"
-#include "../MREngine/IO.h"
+#include <AppManager.h>
+#include <AppContext.h>
+#include <MREApi/IO.h>
 #include "Keyboard.h"
 #include <vmio.h>
 #include <vector>

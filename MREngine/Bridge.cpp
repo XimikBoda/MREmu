@@ -3,8 +3,8 @@
 #include "ARModule.h"
 #include "Log.h"
 
-#include "MREngine/Audio.h"
-#include "MREngine/Resources.h"
+#include "MREApi/Audio.h"
+#include "MREApi/Resources.h"
 
 #include "Cpu.h"
 #include "GDB.h"

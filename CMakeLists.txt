@@ -119,6 +119,10 @@ include_directories("include")
 
 add_subdirectory (deps)
 
+set(CMAKE_FOLDER "MREmu")
+#add_subdirectory (MREmu/AndroidJni)
+add_subdirectory (MREngine)
 add_subdirectory (MREmu)
+unset(CMAKE_FOLDER)
 
 set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT MREmu)

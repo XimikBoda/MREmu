@@ -1,7 +1,7 @@
 #include "Device.h"
-#include "../Graphic.h"
-#include "../AppContext.h"
-#include "../MREngine/IO.h"
+#include <Graphic.h>
+#include <AppContext.h>
+#include <MREApi/IO.h>
 
 Device::Device(sf::RenderWindow& win_device) 
 	: win(win_device), keyboard(keyboardControl), menubar(keyboardControl)

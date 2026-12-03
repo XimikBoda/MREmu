@@ -1,7 +1,7 @@
 #include "Menubar.h"
-#include "../AppContext.h"
-#include "../MREngine/CharSet.h"
-#include "../jni/ScreenCorner.h"
+#include <AppContext.h>
+#include <MREApi/CharSet.h>
+#include <ScreenCorner.h>
 #include <SFML/Graphics.hpp>
 
 sf::Texture u16text_to_texture(std::u16string str, sf::Color c);

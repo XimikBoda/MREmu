@@ -1,7 +1,7 @@
 #include "KeyboardControl.h"
-#include "../MREngine/IO.h"
-#include "../AppContext.h"
-#include "../Graphic.h"
+#include <MreApi/IO.h>
+#include <AppContext.h>
+#include <Graphic.h>
 #include <vmio.h>
 #include <vector>
 

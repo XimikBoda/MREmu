@@ -1,5 +1,5 @@
 #include "Path.h"
-#include "MREngine/CharSet.h"
+#include "MREApi/CharSet.h"
 #include <regex>
 #include <vmio.h>
 
@@ -32,7 +32,7 @@ namespace Path {
 	}
 
 	bool validate_path(fs::path path) {
-		std::regex pr("^[a-ñA-Ñ]:[\\\\\\/](?:[^\\\\\\/:*?\"<>|\\r\\n]+[\\\\\\/]*)*[^\\\\\\/:*?\"<>|\\r\\n]*$"s); // I hope it`s correct
+		std::regex pr("^[a-ï¿½A-ï¿½]:[\\\\\\/](?:[^\\\\\\/:*?\"<>|\\r\\n]+[\\\\\\/]*)*[^\\\\\\/:*?\"<>|\\r\\n]*$"s); // I hope it`s correct
 
 		return std::regex_match(path.string(), pr);
 	}
