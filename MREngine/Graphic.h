@@ -16,7 +16,7 @@ public: //TODO move to private
 	void* base_buf1 = 0; // wrong, need to change to canvas (or not)
 	void* base_buf2 = 0;
 
-	Graphic();
+	void init();
 
 	void update_screen();
 

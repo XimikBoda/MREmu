@@ -5,7 +5,7 @@
 namespace fs = std::filesystem;
 
 namespace Path {
-	void init();
+	void init_directories();
 
 	fs::path get_screenshots_path();
 

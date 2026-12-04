@@ -14,7 +14,7 @@ namespace Path {
 	const fs::path base_path = "./";
 #endif
 
-	void init()
+	void init_directories()
 	{
 		std::error_code ec;
 #ifdef ANDROID
@@ -24,7 +24,10 @@ namespace Path {
 		fs::create_directories(base_path / fs::path("fs/e").make_preferred(), ec);
 		fs::create_directories(base_path / fs::path("fs/c").make_preferred(), ec);
 		fs::create_directories(base_path / fs::path("fs/d").make_preferred(), ec);
+
 		fs::create_directories(get_screenshots_path(), ec);
+
+		fs::create_directories(base_path / fs::path("fs/e/mre").make_preferred(), ec);
 	}
 
 	fs::path get_screenshots_path() {

@@ -49,6 +49,7 @@ namespace Memory {
 	void init(size_t shared_memory_size);
 	void* shared_malloc(size_t size, bool allow_protected = false, size_t align = 8);
 	void shared_free(void* addr);
+	void deinit();
 
 	void* app_malloc(int size);
 	void* app_realloc(void* p, int size);

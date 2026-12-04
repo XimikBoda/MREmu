@@ -8,22 +8,13 @@
 
 #include <SFML/Window.hpp>
 #include <SFML/Graphics.hpp>
+#include <cmdparser.hpp>
 
-#include "Memory.h"
-#include "Cpu.h"
-#include "GDB.h"
-#include "Bridge.h"
-#include "AppManager.h"
+#include "MREngine.h"
 #include "Log.h"
-#include "Network.h"
-#include "Graphic.h"
 #include "Path.h"
 
 #include "Device/Device.h"
-
-#include "MREApi/SIM.h"
-#include "MREApi/CharSet.h"
-#include <cmdparser.hpp>
 
 #include "version.h"
 
@@ -81,7 +72,6 @@ int main(int argc, char** argv) {
 
 	spdlog::info("MREmu {}-{}", APP_VERSION_STR, APP_GIT_HASH);
 
-    AppManager appManager;
 
 #ifdef BUILTIN_GDB
 	GDB::gdb_mode = parser.get<bool>("g");
@@ -90,18 +80,6 @@ int main(int argc, char** argv) {
 	if(GDB::gdb_mode)
 		GDB::wait();
 #endif
-
-	Memory::init(32 * 1024 * 1024);
-	Cpu::init();
-	Bridge::init();
-
-	Network network;
-	Graphic graphic;
-
-	MREApi::SIM::init();
-	MREApi::System::init();
-	MREApi::CharSet::init();
-	MREApi::AppAudio::init();
 
 #ifdef ANDROID
 	sf::RenderWindow win_device(sf::VideoMode::getDesktopMode(), "MREmu");
@@ -116,24 +94,26 @@ int main(int argc, char** argv) {
 	ImGui::SFML::Init(win_debug);
 #endif
 
-	sf::RenderWindow win_device(sf::VideoMode(graphic.width, graphic.height + 208), "MREmu Device");
+	sf::RenderWindow win_device(sf::VideoMode(240, 320 + 208), "MREmu Device");
 	win_device.setFramerateLimit(60);
 #endif
 
-	Path::init();
+	Path::init_directories();
+
+	MREngine mrengine;
 
 #ifdef BUILTIN_GDB
 	if (GDB::gdb_mode)
 		GDB::cpu_state = GDB::Stop;
 #endif
 
-	appManager.start();
+	mrengine.appManager.start();
 
 	Device device(win_device);
 
 	if (app_path.size()) {
 		if (fs::exists(app_path) || path_is_local) {
-			appManager.push_event(Event::launch{ Event::path_app{app_path, false} });
+			mrengine.appManager.push_event(Event::launch{ Event::path_app{app_path, false} });
 		}
 		else {
 			error_message = "VXP file does not exist:\n" + app_path;
@@ -185,7 +165,7 @@ int main(int argc, char** argv) {
 		}
 #endif
 
-		graphic.update_screen();
+		mrengine.graphic.update_screen();
 
 		device.draw();
 
@@ -198,11 +178,11 @@ int main(int argc, char** argv) {
 		Cpu::imgui_REG();
 
 		device.imgui();
-		graphic.imgui_screen();
+		mrengine.graphic.imgui_screen();
 
 		{
-			auto lock = appManager.get_foreground_app_guard();
-			App* foreground_app = appManager.get_foreground_app();
+			auto lock = mrengine.appManager.get_foreground_app_guard();
+			App* foreground_app = mrengine.appManager.get_foreground_app();
 			if (foreground_app) {
 				foreground_app->graphic.imgui_layers();
 				foreground_app->graphic.imgui_canvases();
@@ -232,7 +212,7 @@ int main(int argc, char** argv) {
 		win_device.clear(sf::Color::Black);
 	}
 
-	appManager.stop();
+	mrengine.appManager.stop();
 
 #ifdef DEBUG_WINDOW
 	ImGui::SFML::Shutdown();

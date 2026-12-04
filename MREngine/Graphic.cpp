@@ -33,7 +33,7 @@ static void buf_to_texture(void* buf, int w, int h, sf::Texture& tex) {
 
 Graphic* Graphic::ptr = nullptr;
 
-Graphic::Graphic()
+void Graphic::init()
 {
 	if (ptr != nullptr)
 		throw std::runtime_error("Graphic already exists!");

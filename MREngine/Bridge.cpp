@@ -543,23 +543,25 @@ namespace Bridge {
 		//if (ind) printf("%08x\n", read_arg(uc, 0));
 	}
 
-	void init() {
+	void init(bool init_arm) {
 		size_t func_count = func_map.size();
 		func_ptr = (unsigned char*)Memory::shared_malloc(func_count * 2 + 2);
 
 		for (int i = 0; i < func_count; ++i)
 			func_ptr[i * 2] = bxlr[0], func_ptr[i * 2 + 1] = bxlr[1];
+		
+		if (init_arm) {
+			func_ptr[func_count * 2] = idle_bin[0], func_ptr[func_count * 2 + 1] = idle_bin[1];
 
-		func_ptr[func_count * 2] = idle_bin[0], func_ptr[func_count * 2 + 1] = idle_bin[1];
+			idle_p = ADDRESS_TO_EMU(func_ptr + func_count * 2) | 1;
 
-		idle_p = ADDRESS_TO_EMU(func_ptr + func_count * 2) | 1;
+			Cpu::add_hook(UC_HOOK_CODE, (void*)bridge_hoock, 0,
+				ADDRESS_TO_EMU(func_ptr), ADDRESS_TO_EMU(func_ptr + func_count * 2 - 1));
 
-		Cpu::add_hook(UC_HOOK_CODE, (void*)bridge_hoock, 0,
-			ADDRESS_TO_EMU(func_ptr), ADDRESS_TO_EMU(func_ptr + func_count * 2 - 1));
-
-		armodule.init(vm_get_sym_entry("armodule_malloc"),
-			vm_get_sym_entry("armodule_realloc"),
-			vm_get_sym_entry("armodule_free"));
+			armodule.init(vm_get_sym_entry("armodule_malloc"),
+				vm_get_sym_entry("armodule_realloc"),
+				vm_get_sym_entry("armodule_free"));
+		}
 	}
 
 	int ads_start(uint32_t entry, uint32_t vm_get_sym_entry_p, uint32_t data_base, uint32_t heap_base, uint32_t heap_limit, uint32_t stack_size) {

@@ -236,6 +236,8 @@ namespace Cpu {
 		if (stack_p == 0)
 			abort();
 
+		cur_cpu_id = -1;
+
 #ifdef _DEBUG
 		add_hook(UC_HOOK_MEM_READ_UNMAPPED, (void*)hook_read_unmapped, 0, 1, 0);
 		add_hook(UC_HOOK_MEM_WRITE_UNMAPPED, (void*)hook_write_unmapped, 0, 1, 0);
@@ -251,6 +253,11 @@ namespace Cpu {
 			push_cpu();
 		for (int i = 1; i < PREALLOC_CPUS; ++i)
 			pop_cpu();
+	}
+
+	void deinit() {
+		ucs.clear();
+		hooks.clear();
 	}
 
 	void push_cpu() {
