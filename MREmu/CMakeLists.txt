@@ -1,6 +1,4 @@
-﻿#set(CMAKE_FOLDER "MREmu")
-
-set(SOURCES 
+﻿set(SOURCES 
 						"MREmu.cpp" "MREmu.h" 
 						"Android.cpp" "Android.h"
 )
@@ -57,5 +55,3 @@ endif()
 
 add_subdirectory (Device)
 add_subdirectory (AndroidJni)
-
-#unset(CMAKE_FOLDER)

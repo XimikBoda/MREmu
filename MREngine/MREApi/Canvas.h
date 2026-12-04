@@ -7,7 +7,7 @@ const char* const CANVAS_MAGIC = "MTKCANVAS"; // Do we have an app that checks f
 
 int color_format_size(vm_graphic_color_famat cf);
 
-namespace MREngine {
+namespace MREApi {
 	#pragma pack (push, 1)
 	struct canvas_signature {
 		char magic[9];
@@ -30,5 +30,5 @@ namespace MREngine {
 	#pragma pack(pop)
 }
 
-MREngine::canvas_signature* find_canvas_signature(VMUINT8* buf);
-MREngine::canvas_frame_property* get_canvas_frame_by_ind(MREngine::canvas_signature* cs, int frame_index);
+MREApi::canvas_signature* find_canvas_signature(VMUINT8* buf);
+MREApi::canvas_frame_property* get_canvas_frame_by_ind(MREApi::canvas_signature* cs, int frame_index);

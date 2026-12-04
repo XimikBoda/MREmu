@@ -13,7 +13,7 @@
 
 VMWSTR ucs2_buf = 0;
 
-void MREngine::CharSet::init() {
+void MREApi::CharSet::init() {
 	ucs2_buf = (VMWSTR)Memory::shared_malloc(256 * 2);
 }
 

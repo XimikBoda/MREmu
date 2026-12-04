@@ -218,8 +218,8 @@ VMINT_CANVAS vm_graphic_load_image_cf_FIX(vm_graphic_color_famat cf, VMUINT8* im
 		return 0;
 
 	int bytes_for_pixel = color_format_size(cf);
-	const int canvas_signature_size = sizeof(MREngine::canvas_signature);
-	const int canvas_frame_property_size = sizeof(MREngine::canvas_frame_property);
+	const int canvas_signature_size = sizeof(MREApi::canvas_signature);
+	const int canvas_frame_property_size = sizeof(MREApi::canvas_frame_property);
 
 	int full_canvas_size = canvas_signature_size + canvas_frame_property_size * frames.size();
 	for (int i = 0; i < frames.size(); ++i)
@@ -232,9 +232,9 @@ VMINT_CANVAS vm_graphic_load_image_cf_FIX(vm_graphic_color_famat cf, VMUINT8* im
 	if (canvas_buf == 0)
 		return 0;
 
-	MREngine::canvas_signature* cs = (MREngine::canvas_signature*)canvas_buf;
+	MREApi::canvas_signature* cs = (MREApi::canvas_signature*)canvas_buf;
 
-	*cs = MREngine::canvas_signature();
+	*cs = MREApi::canvas_signature();
 	memcpy(cs->magic, CANVAS_MAGIC, 9);
 	cs->color_format = cf;
 	cs->frame_count = frames.size();
@@ -244,11 +244,11 @@ VMINT_CANVAS vm_graphic_load_image_cf_FIX(vm_graphic_color_famat cf, VMUINT8* im
 	size_t offset = canvas_signature_size;
 
 	for (int i = 0; i < frames.size(); ++i) {
-		MREngine::canvas_frame_property* cfp = (MREngine::canvas_frame_property*)(canvas_buf + offset); 
+		MREApi::canvas_frame_property* cfp = (MREApi::canvas_frame_property*)(canvas_buf + offset); 
 		uint8_t* image_buf = canvas_buf + offset + canvas_frame_property_size;
 		frame_t& frame = frames[i];
 
-		*cfp = MREngine::canvas_frame_property();
+		*cfp = MREApi::canvas_frame_property();
 		cfp->flag = frame.has_transparency;
 		cfp->delay = frame.delay_ms;
 		cfp->trans_color_index = frame.transparent_ind;
@@ -303,17 +303,17 @@ VMINT_CANVAS vm_graphic_load_image_resized_cf_FIX(vm_graphic_color_famat cf, VMU
 	if (canvas_buf == 0)
 		return 0;
 
-	MREngine::canvas_signature* cs = (MREngine::canvas_signature*)canvas_buf;
+	MREApi::canvas_signature* cs = (MREApi::canvas_signature*)canvas_buf;
 
-	*cs = MREngine::canvas_signature();
+	*cs = MREApi::canvas_signature();
 	memcpy(cs->magic, CANVAS_MAGIC, 9);
 	cs->color_format = cf;
 
-	MREngine::canvas_frame_property* cfp = (MREngine::canvas_frame_property*)(cs + 1);
+	MREApi::canvas_frame_property* cfp = (MREApi::canvas_frame_property*)(cs + 1);
 
-	int t = sizeof(MREngine::canvas_frame_property);
+	int t = sizeof(MREApi::canvas_frame_property);
 
-	*cfp = MREngine::canvas_frame_property();
+	*cfp = MREApi::canvas_frame_property();
 	cfp->width = width;
 	cfp->height = height;
 	cfp->trans_color = -1;
@@ -351,10 +351,10 @@ struct frame_prop* vm_graphic_get_img_property_FIX(VMINT_CANVAS hcanvas, VMUINT8
 
 	static struct frame_prop* info = (frame_prop*)Memory::shared_malloc(sizeof(frame_prop));
 
-	MREngine::canvas_signature* cs = (MREngine::canvas_signature*)(hcanvas);
+	MREApi::canvas_signature* cs = (MREApi::canvas_signature*)(hcanvas);
 	if (memcmp(cs->magic, CANVAS_MAGIC, 9))
 		return 0;
-	MREngine::canvas_frame_property* cfp_dst = (MREngine::canvas_frame_property*)(cs + 1);
+	MREApi::canvas_frame_property* cfp_dst = (MREApi::canvas_frame_property*)(cs + 1);
 
 	//TODO frame index
 

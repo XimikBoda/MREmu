@@ -7,15 +7,15 @@
 
 //// TCP
 
-void MREngine::TcpSock::push_event(int event) {
+void MREApi::TcpSock::push_event(int event) {
     using namespace Event;
     AppContext::push_event(network{ phandle, sock{callback, handle, event} });
 }
 
-MREngine::TcpSock::TcpSock(asio::io_context& ctx, void (*c)(int, int), int app_handle) 
+MREApi::TcpSock::TcpSock(asio::io_context& ctx, void (*c)(int, int), int app_handle) 
     : socket(ctx), resolver(ctx), callback(c), phandle(app_handle){}
 
-void MREngine::TcpSock::connect(const std::string& host, const std::string& port) {
+void MREApi::TcpSock::connect(const std::string& host, const std::string& port) {
     auto self = shared_from_this();
 
     resolver.async_resolve(host, port,
@@ -46,7 +46,7 @@ void MREngine::TcpSock::connect(const std::string& host, const std::string& port
         });
 }
 
-int MREngine::TcpSock::read(void* buffer, size_t length) {
+int MREApi::TcpSock::read(void* buffer, size_t length) {
     asio::error_code ec;
     size_t bytes_read = socket.read_some(asio::buffer(buffer, length), ec);
 
@@ -63,7 +63,7 @@ int MREngine::TcpSock::read(void* buffer, size_t length) {
     return bytes_read;
 }
 
-int MREngine::TcpSock::write(void* buffer, size_t length) {
+int MREApi::TcpSock::write(void* buffer, size_t length) {
     asio::error_code ec;
     size_t bytes_write = socket.write_some(asio::buffer(buffer, length), ec);
 
@@ -80,7 +80,7 @@ int MREngine::TcpSock::write(void* buffer, size_t length) {
     return bytes_write;
 }
 
-void MREngine::TcpSock::wait_for_read() {
+void MREApi::TcpSock::wait_for_read() {
     if (is_read_waiting) return;
     is_read_waiting = true;
 
@@ -100,7 +100,7 @@ void MREngine::TcpSock::wait_for_read() {
         });
 }
 
-void MREngine::TcpSock::wait_for_write() {
+void MREApi::TcpSock::wait_for_write() {
     if (is_write_waiting) return;
     is_write_waiting = true;
 
@@ -118,7 +118,7 @@ void MREngine::TcpSock::wait_for_write() {
         });
 }
 
-void MREngine::TcpSock::close() {
+void MREApi::TcpSock::close() {
     auto self = shared_from_this();
     asio::post(socket.get_executor(), [self, this]() {
         asio::error_code ec;
@@ -142,16 +142,16 @@ static void asio_to_mre_endpoint(const asio::ip::udp::endpoint& asio_ep, vm_sock
     mre_addr->addr_len = 4;
 }
 
-void MREngine::UdpSock::push_event(int event) {
+void MREApi::UdpSock::push_event(int event) {
     using namespace Event;
     AppContext::push_event(network{ phandle, sock{callback, handle, event} });
 }
 
-MREngine::UdpSock::UdpSock(asio::io_context& ctx, void (*c)(int, int), int app_handle)
+MREApi::UdpSock::UdpSock(asio::io_context& ctx, void (*c)(int, int), int app_handle)
     : socket(ctx), callback(c), phandle(app_handle) {
 }
 
-bool MREngine::UdpSock::create(int port, int loopback) {
+bool MREApi::UdpSock::create(int port, int loopback) {
     asio::error_code ec;
 
     socket.open(asio::ip::udp::v4(), ec);
@@ -173,7 +173,7 @@ bool MREngine::UdpSock::create(int port, int loopback) {
     return true;
 }
 
-int MREngine::UdpSock::sendto(const void* buf, size_t len, const vm_sockaddr_struct* addr) {
+int MREApi::UdpSock::sendto(const void* buf, size_t len, const vm_sockaddr_struct* addr) {
     asio::error_code ec;
     auto asio_ep = mre_to_asio_endpoint(addr);
 
@@ -193,7 +193,7 @@ int MREngine::UdpSock::sendto(const void* buf, size_t len, const vm_sockaddr_str
     return bytes_written;
 }
 
-int MREngine::UdpSock::recvfrom(void* buf, size_t len, vm_sockaddr_struct* addr) {
+int MREApi::UdpSock::recvfrom(void* buf, size_t len, vm_sockaddr_struct* addr) {
     asio::error_code ec;
     asio::ip::udp::endpoint sender_ep;
 
@@ -215,7 +215,7 @@ int MREngine::UdpSock::recvfrom(void* buf, size_t len, vm_sockaddr_struct* addr)
     return bytes_read;
 }
 
-void MREngine::UdpSock::wait_for_read() {
+void MREApi::UdpSock::wait_for_read() {
     if (is_read_waiting) return;
     is_read_waiting = true;
 
@@ -235,7 +235,7 @@ void MREngine::UdpSock::wait_for_read() {
         });
 }
 
-void MREngine::UdpSock::wait_for_write() {
+void MREApi::UdpSock::wait_for_write() {
     if (is_write_waiting) return;
     is_write_waiting = true;
 
@@ -253,7 +253,7 @@ void MREngine::UdpSock::wait_for_write() {
         });
 }
 
-void MREngine::UdpSock::close() {
+void MREApi::UdpSock::close() {
     auto self = shared_from_this();
     asio::post(socket.get_executor(), [self, this]() {
         asio::error_code ec;
@@ -337,9 +337,9 @@ VMINT vm_soc_get_host_by_name(VMINT apn,
 VMINT vm_tcp_connect(const char* host, const VMINT port, const VMINT apn,
     void (*callback)(VMINT handle, VMINT event)) 
 {
-    std::shared_ptr<MREngine::TcpSock> tcp = std::make_shared<MREngine::TcpSock>(Network::getPtr()->get_context(), callback, AppContext::get_executing_app_phandle());
+    std::shared_ptr<MREApi::TcpSock> tcp = std::make_shared<MREApi::TcpSock>(Network::getPtr()->get_context(), callback, AppContext::get_executing_app_phandle());
     
-    MREngine::AppSock& app_sock = AppContext::get_executing_app_sock();
+    MREApi::AppSock& app_sock = AppContext::get_executing_app_sock();
     int tcp_id = app_sock.tcps.push(tcp);
     
     tcp->handle = tcp_id;
@@ -349,7 +349,7 @@ VMINT vm_tcp_connect(const char* host, const VMINT port, const VMINT apn,
 }
 
 void vm_tcp_close(VMINT handle) {
-    MREngine::AppSock& app_sock = AppContext::get_executing_app_sock();
+    MREApi::AppSock& app_sock = AppContext::get_executing_app_sock();
 
     if (app_sock.tcps.is_active(handle))
         app_sock.tcps[handle]->close();
@@ -358,7 +358,7 @@ void vm_tcp_close(VMINT handle) {
 }
 
 VMINT vm_tcp_read(VMINT handle, void* buf, VMINT len) {
-    MREngine::AppSock& app_sock = AppContext::get_executing_app_sock();
+    MREApi::AppSock& app_sock = AppContext::get_executing_app_sock();
 
     if (!app_sock.tcps.is_active(handle))
         return -1;
@@ -369,7 +369,7 @@ VMINT vm_tcp_read(VMINT handle, void* buf, VMINT len) {
 }
 
 VMINT vm_tcp_write(VMINT handle, void* buf, VMINT len) {
-    MREngine::AppSock& app_sock = AppContext::get_executing_app_sock();
+    MREApi::AppSock& app_sock = AppContext::get_executing_app_sock();
 
     if (!app_sock.tcps.is_active(handle))
         return -1;
@@ -380,13 +380,13 @@ VMINT vm_tcp_write(VMINT handle, void* buf, VMINT len) {
 }
 
 VMINT vm_udp_create(VMINT port, VMINT apn, void (*callback)(VMINT hdl, VMINT event), VMINT loopback) {
-    std::shared_ptr<MREngine::UdpSock> udp = std::make_shared<MREngine::UdpSock>(Network::getPtr()->get_context(), callback, AppContext::get_executing_app_phandle());
+    std::shared_ptr<MREApi::UdpSock> udp = std::make_shared<MREApi::UdpSock>(Network::getPtr()->get_context(), callback, AppContext::get_executing_app_phandle());
 
     if (!udp->create(port, loopback)) {
         return -1;
     }
 
-    MREngine::AppSock& app_sock = AppContext::get_executing_app_sock();
+    MREApi::AppSock& app_sock = AppContext::get_executing_app_sock();
     int udp_id = app_sock.udps.push(udp);
 
     udp->handle = udp_id;
@@ -395,7 +395,7 @@ VMINT vm_udp_create(VMINT port, VMINT apn, void (*callback)(VMINT hdl, VMINT eve
 }
 
 VMINT vm_udp_sendto(VMINT hdl, const void* buf, VMINT32 len, const vm_sockaddr_struct* addr) {
-    MREngine::AppSock& app_sock = AppContext::get_executing_app_sock();
+    MREApi::AppSock& app_sock = AppContext::get_executing_app_sock();
 
     if (!app_sock.udps.is_active(hdl))
         return -1;
@@ -406,7 +406,7 @@ VMINT vm_udp_sendto(VMINT hdl, const void* buf, VMINT32 len, const vm_sockaddr_s
 }
 
 VMINT vm_udp_recvfrom(VMINT hdl, void* buf, VMINT32 len, vm_sockaddr_struct* addr) {
-    MREngine::AppSock& app_sock = AppContext::get_executing_app_sock();
+    MREApi::AppSock& app_sock = AppContext::get_executing_app_sock();
 
     if (!app_sock.udps.is_active(hdl))
         return -1;
@@ -417,7 +417,7 @@ VMINT vm_udp_recvfrom(VMINT hdl, void* buf, VMINT32 len, vm_sockaddr_struct* add
 }
 
 VMINT vm_udp_close(VMINT hdl) {
-    MREngine::AppSock& app_sock = AppContext::get_executing_app_sock();
+    MREApi::AppSock& app_sock = AppContext::get_executing_app_sock();
 
     if (app_sock.udps.is_active(hdl))
         app_sock.udps[hdl]->close();

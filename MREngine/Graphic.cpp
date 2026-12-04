@@ -48,14 +48,14 @@ Graphic::Graphic()
 
 		if (canvas_buf == 0) abort();
 
-		MREngine::canvas_signature* cs = (MREngine::canvas_signature*)canvas_buf;
+		MREApi::canvas_signature* cs = (MREApi::canvas_signature*)canvas_buf;
 
-		*cs = MREngine::canvas_signature();
+		*cs = MREApi::canvas_signature();
 		memcpy(cs->magic, CANVAS_MAGIC, 9);
 
-		MREngine::canvas_frame_property* cfp = (MREngine::canvas_frame_property*)(cs + 1);
+		MREApi::canvas_frame_property* cfp = (MREApi::canvas_frame_property*)(cs + 1);
 
-		*cfp = MREngine::canvas_frame_property();
+		*cfp = MREApi::canvas_frame_property();
 		cfp->width = width;
 		cfp->height = height;
 		base_buf1 = (cfp + 1);
@@ -66,14 +66,14 @@ Graphic::Graphic()
 
 		if (canvas_buf == 0) abort();
 
-		MREngine::canvas_signature* cs = (MREngine::canvas_signature*)canvas_buf;
+		MREApi::canvas_signature* cs = (MREApi::canvas_signature*)canvas_buf;
 
-		*cs = MREngine::canvas_signature();
+		*cs = MREApi::canvas_signature();
 		memcpy(cs->magic, CANVAS_MAGIC, 9);
 
-		MREngine::canvas_frame_property* cfp = (MREngine::canvas_frame_property*)(cs + 1);
+		MREApi::canvas_frame_property* cfp = (MREApi::canvas_frame_property*)(cs + 1);
 
-		*cfp = MREngine::canvas_frame_property();
+		*cfp = MREApi::canvas_frame_property();
 		cfp->width = width;
 		cfp->height = height;
 		base_buf2 = (cfp + 1);

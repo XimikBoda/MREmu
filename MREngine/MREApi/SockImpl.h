@@ -4,7 +4,7 @@
 #include <asio/ip/tcp.hpp>
 #include <asio/ip/udp.hpp>
 
-namespace MREngine {
+namespace MREApi {
     class TcpSock : public std::enable_shared_from_this<TcpSock> {
         asio::ip::tcp::socket socket;
         asio::ip::tcp::resolver resolver;

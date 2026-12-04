@@ -61,7 +61,7 @@ public:
 	~Bitstream();
 };
 
-namespace MREngine {
+namespace MREApi {
 	class AppAudio {
 	public:
 		ItemsMng<std::shared_ptr<Midi>> midis;

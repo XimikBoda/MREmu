@@ -3,7 +3,7 @@
 #include <variant>
 #include <vmpromng.h>
 
-namespace MREngine {
+namespace MREApi {
 	namespace System {
 		void init();
 	}

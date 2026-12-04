@@ -144,10 +144,10 @@ void vm_graphic_textout(VMUINT8* disp_buf, VMINT x, VMINT y, VMWSTR s, VMINT len
 	if (disp_buf == 0 || !s)
 		return;
 
-	MREngine::canvas_signature* cs_dst = (MREngine::canvas_signature*)(disp_buf - VM_CANVAS_DATA_OFFSET);
+	MREApi::canvas_signature* cs_dst = (MREApi::canvas_signature*)(disp_buf - VM_CANVAS_DATA_OFFSET);
 	if (memcmp(cs_dst->magic, CANVAS_MAGIC, 9))
 		return;
-	MREngine::canvas_frame_property* cfp_dst = (MREngine::canvas_frame_property*)(cs_dst + 1);
+	MREApi::canvas_frame_property* cfp_dst = (MREApi::canvas_frame_property*)(cs_dst + 1);
 	unsigned short* buf16_dst = (unsigned short*)(cfp_dst + 1);
 
 	int left = 0;

@@ -17,7 +17,7 @@ namespace fs = std::filesystem;
 
 static void* malloc_stat_ptr = 0;
 
-void MREngine::System::init()
+void MREApi::System::init()
 {
 	malloc_stat_ptr = Memory::shared_malloc(sizeof(malloc_stat_t));
 }
@@ -109,7 +109,7 @@ void vm_free(void* ptr) {
 }
 
 void vm_reg_sysevt_callback(void (*f)(VMINT message, VMINT param)) {
-	MREngine::SystemCallbacks& sc = AppContext::get_executing_app_system_callbacks();
+	MREApi::SystemCallbacks& sc = AppContext::get_executing_app_system_callbacks();
 	sc.sysevt = f;
 }
 

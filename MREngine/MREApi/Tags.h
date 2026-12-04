@@ -4,7 +4,7 @@
 #include <map>
 #include <cstdint>
 
-namespace MREngine {
+namespace MREApi {
 	class Tags
 	{
 	public:

@@ -9,7 +9,7 @@
 
 extern sf::Clock global_clock;
 
-void MREngine::Timer::set_active(bool active)
+void MREApi::Timer::set_active(bool active)
 {
 	if (this->active == active)
 		return;
@@ -29,7 +29,7 @@ void MREngine::Timer::set_active(bool active)
 		}
 }
 
-sf::Time MREngine::Timer::get_time_for_nearest()
+sf::Time MREApi::Timer::get_time_for_nearest()
 {
 	auto cur = global_clock.getElapsedTime();
 
@@ -61,7 +61,7 @@ sf::Time MREngine::Timer::get_time_for_nearest()
 	return nearst;
 }
 
-void MREngine::Timer::update(App* cur_app)
+void MREApi::Timer::update(App* cur_app)
 {
 	auto cur = global_clock.getElapsedTime();
 
@@ -85,7 +85,7 @@ void MREngine::Timer::update(App* cur_app)
 		}
 }
 
-int MREngine::Timer::create(uint32_t time, VM_TIMERPROC_T adr, bool gui)
+int MREApi::Timer::create(uint32_t time, VM_TIMERPROC_T adr, bool gui)
 {
 	auto& tim = gui ? gui_timers : timers;
 	auto cur = global_clock.getElapsedTime();
@@ -93,7 +93,7 @@ int MREngine::Timer::create(uint32_t time, VM_TIMERPROC_T adr, bool gui)
 	return i + 1;
 }
 
-int MREngine::Timer::destroy(int id, bool gui)
+int MREApi::Timer::destroy(int id, bool gui)
 {
 	--id;
 

@@ -19,7 +19,7 @@ static std::string to_lower(std::string str) {
 	return str;
 }
 
-void MREngine::Resources::scan()
+void MREApi::Resources::scan()
 {
 	size_t pos = vm_res_offset;
 
@@ -57,7 +57,7 @@ void MREngine::Resources::scan()
 	}
 }
 
-void MREngine::Resources::scan_mre2_0(uint32_t offset, uint32_t size)
+void MREApi::Resources::scan_mre2_0(uint32_t offset, uint32_t size)
 {
 	size_t pos = offset;
 
@@ -94,7 +94,7 @@ void MREngine::Resources::scan_mre2_0(uint32_t offset, uint32_t size)
 	}
 }
 
-MREngine::res_el* MREngine::Resources::find_by_name(std::string name)
+MREApi::res_el* MREApi::Resources::find_by_name(std::string name)
 {
 	auto it = res_map.find(name);
 	if (it == res_map.end())
@@ -103,7 +103,7 @@ MREngine::res_el* MREngine::Resources::find_by_name(std::string name)
 		return &it->second;
 }
 
-MREngine::res_el* MREngine::Resources::find_by_id(uint32_t id)
+MREApi::res_el* MREApi::Resources::find_by_id(uint32_t id)
 {
 	auto it = res2_map.find(id);
 	if (it == res2_map.end())
@@ -112,12 +112,12 @@ MREngine::res_el* MREngine::Resources::find_by_id(uint32_t id)
 		return &it->second;
 }
 
-unsigned char* MREngine::Resources::get_file_context()
+unsigned char* MREApi::Resources::get_file_context()
 {
 	return file_context->data();
 }
 
-uint8_t* MREngine::Resources::call_res_provider(int resid, int* len)
+uint8_t* MREApi::Resources::call_res_provider(int resid, int* len)
 {
 	auto app = AppContext::get_executing_app();
 
@@ -126,11 +126,11 @@ uint8_t* MREngine::Resources::call_res_provider(int resid, int* len)
 
 
 VMUINT8* vm_load_resource(char* res_name, VMINT* res_size) {
-	MREngine::Resources& resources = AppContext::get_executing_app_resources();
+	MREApi::Resources& resources = AppContext::get_executing_app_resources();
 
 	spdlog::debug("vm_load_resource({})", res_name);
 
-	MREngine::res_el* res = resources.find_by_name(to_lower(res_name));
+	MREApi::res_el* res = resources.find_by_name(to_lower(res_name));
 
 	if (!res)
 		return 0;
@@ -148,7 +148,7 @@ VMUINT8* vm_load_resource(char* res_name, VMINT* res_size) {
 }
 
 VMINT32 vm_resource_get_data(VMUINT8* data, VMUINT32 offset, VMUINT32 size) {
-	MREngine::Resources& resources = AppContext::get_executing_app_resources();
+	MREApi::Resources& resources = AppContext::get_executing_app_resources();
 	if (data == 0)
 		return -1;
 
@@ -164,9 +164,9 @@ VMINT32 vm_resource_get_data(VMUINT8* data, VMUINT32 offset, VMUINT32 size) {
 }
 
 VMUINT vm_get_resource_offset(char* res_name) {
-	MREngine::Resources& resources = AppContext::get_executing_app_resources();
+	MREApi::Resources& resources = AppContext::get_executing_app_resources();
 
-	MREngine::res_el* res = resources.find_by_name(to_lower(res_name));
+	MREApi::res_el* res = resources.find_by_name(to_lower(res_name));
 
 	if (!res)
 		return 0;
@@ -193,9 +193,9 @@ VMINT32 vm_res_init(void) {
 
 
 VMINT32 vm_res_init_with_language(VMUINT32 language) {
-	MREngine::Resources& resources = AppContext::get_executing_app_resources();
+	MREApi::Resources& resources = AppContext::get_executing_app_resources();
 
-	MREngine::res_el* res = resources.find_by_id(language | 0xFFFF0000);
+	MREApi::res_el* res = resources.find_by_id(language | 0xFFFF0000);
 
 	if (!res)
 		return VM_RES_ITEM_NOT_FOUND;
@@ -238,7 +238,7 @@ VMINT32 vm_res_init_with_language(VMUINT32 language) {
 }
 
 VMINT32 vm_res_deinit(void) {
-	MREngine::Resources& resources = AppContext::get_executing_app_resources();
+	MREApi::Resources& resources = AppContext::get_executing_app_resources();
 
 	if (resources.res2_strings) {
 		vm_free(resources.res2_strings);
@@ -253,7 +253,7 @@ VMINT32 vm_res_deinit(void) {
 }
 
 VMUINT8* vm_res_get_string(VMUINT32 string_id) {
-	MREngine::Resources& resources = AppContext::get_executing_app_resources();
+	MREApi::Resources& resources = AppContext::get_executing_app_resources();
 
 	auto it = resources.res2_strings_map.find(string_id);
 	if (it != resources.res2_strings_map.end())
@@ -263,9 +263,9 @@ VMUINT8* vm_res_get_string(VMUINT32 string_id) {
 }
 
 VMUINT8* vm_res_get_image_and_size(VMUINT32 image_id, VMUINT32* size) {
-	MREngine::Resources& resources = AppContext::get_executing_app_resources();
+	MREApi::Resources& resources = AppContext::get_executing_app_resources();
 
-	MREngine::res_el* res = resources.find_by_id(image_id);
+	MREApi::res_el* res = resources.find_by_id(image_id);
 
 	if (!res)
 		return 0;
@@ -300,7 +300,7 @@ VMUINT8* vm_res_get_audio(VMUINT32 audio_id) {
 }
 
 VMINT32 vm_res_delete(VMUINT32 id) {
-	MREngine::Resources& resources = AppContext::get_executing_app_resources();
+	MREApi::Resources& resources = AppContext::get_executing_app_resources();
 
 	auto it = resources.allocated_res_map.find(id);
 	if (it == resources.allocated_res_map.end())
@@ -311,7 +311,7 @@ VMINT32 vm_res_delete(VMUINT32 id) {
 }
 
 void vm_reg_res_provider(VMUINT8* (*fp)(VMINT resid, VMINT* len)) {
-	MREngine::Resources& resources = AppContext::get_executing_app_resources();
+	MREApi::Resources& resources = AppContext::get_executing_app_resources();
 
 	resources.res_provider = fp;
 }

@@ -6,7 +6,7 @@
 static void* imei_ptr = 0;
 static void* imsi_ptr = 0;
 
-void MREngine::SIM::init()
+void MREApi::SIM::init()
 {
 	imei_ptr = Memory::shared_malloc(20);
 	memcpy(imei_ptr, "1234567890123456", 17);

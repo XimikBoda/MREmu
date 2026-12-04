@@ -5,7 +5,7 @@
 class App;
 class AppManager;
 
-namespace MREngine {
+namespace MREApi {
 	class AppSock;
 	class SystemCallbacks;
 	class Resources;
@@ -39,20 +39,20 @@ namespace AppContext {
 
 	int							get_executing_app_phandle();
 	Memory::MemoryManager&		get_executing_app_memory();
-	MREngine::SystemCallbacks&	get_executing_app_system_callbacks();
-	MREngine::Resources&		get_executing_app_resources();
-	MREngine::AppGraphic&		get_executing_app_graphic();
-	MREngine::Timer&			get_executing_app_timer();
-	MREngine::AppIO&			get_executing_app_io();
-	MREngine::AppAudio&			get_executing_app_audio();
-	MREngine::AppSock&			get_executing_app_sock();
+	MREApi::SystemCallbacks&	get_executing_app_system_callbacks();
+	MREApi::Resources&		get_executing_app_resources();
+	MREApi::AppGraphic&		get_executing_app_graphic();
+	MREApi::Timer&			get_executing_app_timer();
+	MREApi::AppIO&			get_executing_app_io();
+	MREApi::AppAudio&			get_executing_app_audio();
+	MREApi::AppSock&			get_executing_app_sock();
 	std::filesystem::path		get_executing_app_path();
 	bool						is_executing_app_native();
 
 	void close_executing_app(bool soft = false);
 	void close_app_by_phandle(int phandle, bool soft = false, bool pop = false);
 
-	MREngine::Tags* get_tags_by_mem_adr(size_t offset_mem);
+	MREApi::Tags* get_tags_by_mem_adr(size_t offset_mem);
 
 	void push_event(const Event::launch& ev, bool immediately = false);
 	void push_event(const Event::network& ev);

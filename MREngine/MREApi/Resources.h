@@ -6,7 +6,7 @@
 
 typedef uint8_t* (*res_provider_t)(int resid, int* len);
 
-namespace MREngine {
+namespace MREApi {
 	struct res_el {
 		size_t offset;
 		size_t size;

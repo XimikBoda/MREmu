@@ -42,14 +42,14 @@ public: // TODO make private
 	std::u8string app_name;
 
 	Memory::MemoryManager app_memory;
-	MREngine::SystemCallbacks system_callbacks;
-	MREngine::Resources resources;
-	MREngine::Tags tags;
-	MREngine::AppGraphic graphic;
-	MREngine::Timer timer;
-	MREngine::AppIO io;
-	MREngine::AppSock sock;
-	MREngine::AppAudio audio;
+	MREApi::SystemCallbacks system_callbacks;
+	MREApi::Resources resources;
+	MREApi::Tags tags;
+	MREApi::AppGraphic graphic;
+	MREApi::Timer timer;
+	MREApi::AppIO io;
+	MREApi::AppSock sock;
+	MREApi::AppAudio audio;
 
 	bool load(std::ifstream& in);
 	bool load(fs::path path, bool local);

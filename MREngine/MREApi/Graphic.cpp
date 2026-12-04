@@ -15,21 +15,21 @@
 #include <imgui-SFML.h>
 #endif
 
-MREngine::RenderBox::RenderBox(int st_x, int st_y, int end_x, int end_y) {
+MREApi::RenderBox::RenderBox(int st_x, int st_y, int end_x, int end_y) {
 	this->st_x = st_x;
 	this->st_y = st_y;
 	this->end_x = end_x;
 	this->end_y = end_y;
 }
 
-MREngine::RenderBox::RenderBox(const canvas_frame_property& cfp) {
+MREApi::RenderBox::RenderBox(const canvas_frame_property& cfp) {
 	this->st_x = 0;
 	this->st_y = 0;
 	this->end_x = cfp.width;
 	this->end_y = cfp.height;
 }
 
-void MREngine::RenderBox::clip(const canvas_frame_property& cfp) {
+void MREApi::RenderBox::clip(const canvas_frame_property& cfp) {
 	if (st_x < 0)
 		st_x = 0;
 	if (st_y < 0)
@@ -40,7 +40,7 @@ void MREngine::RenderBox::clip(const canvas_frame_property& cfp) {
 		end_y = cfp.height;
 }
 
-void MREngine::RenderBox::clip(const layer& layer) {
+void MREApi::RenderBox::clip(const layer& layer) {
 	if (st_x < 0)
 		st_x = 0;
 	if (st_y < 0)
@@ -51,7 +51,7 @@ void MREngine::RenderBox::clip(const layer& layer) {
 		end_y = layer.h;
 }
 
-void MREngine::RenderBox::clip(const clip_rect& clip) {
+void MREApi::RenderBox::clip(const clip_rect& clip) {
 	if (clip.flag) {
 		if (st_x < clip.left)
 			st_x = clip.left;
@@ -64,7 +64,7 @@ void MREngine::RenderBox::clip(const clip_rect& clip) {
 	}
 }
 
-void MREngine::RenderBox::clip(int x1, int y1, int x2, int y2) {
+void MREApi::RenderBox::clip(int x1, int y1, int x2, int y2) {
 	if (st_x < x1)
 		st_x = x1;
 	if (st_y < y1)
@@ -75,7 +75,7 @@ void MREngine::RenderBox::clip(int x1, int y1, int x2, int y2) {
 		end_y = y2;
 }
 
-void MREngine::RenderBox::include(int x, int y) {
+void MREApi::RenderBox::include(int x, int y) {
 	if (st_x > x)
 		st_x = x;
 	if (st_y > y)
@@ -86,15 +86,15 @@ void MREngine::RenderBox::include(int x, int y) {
 		end_y = y;
 }
 
-bool MREngine::RenderBox::in(int x, int y) {
+bool MREApi::RenderBox::in(int x, int y) {
 	return x >= st_x && y >= st_y && x < end_x && y < end_y;
 }
 
-bool MREngine::RenderBox::x_in(int x) {
+bool MREApi::RenderBox::x_in(int x) {
 	return x >= st_x && x < end_x;
 }
 
-bool MREngine::RenderBox::y_in(int y) {
+bool MREApi::RenderBox::y_in(int y) {
 	return y >= st_y && y < end_y;
 }
 
@@ -118,7 +118,7 @@ void buf_to_texture(void* buf, int w, int h, sf::Texture& tex) {
 	tex.loadFromImage(im);
 }
 
-MREngine::layer* MREngine::AppGraphic::find_layer_by_buf(void* buf)
+MREApi::layer* MREApi::AppGraphic::find_layer_by_buf(void* buf)
 {
 	for (auto& layer : layers)
 		if (layer.buf == buf)
@@ -127,7 +127,7 @@ MREngine::layer* MREngine::AppGraphic::find_layer_by_buf(void* buf)
 	return 0;
 }
 
-clip_rect MREngine::AppGraphic::clip_by_buf(void* buf) {
+clip_rect MREApi::AppGraphic::clip_by_buf(void* buf) {
 	auto layer = find_layer_by_buf(buf);
 	if (layer)
 		return layer->clip;
@@ -135,7 +135,7 @@ clip_rect MREngine::AppGraphic::clip_by_buf(void* buf) {
 		return { 0, 0, 0, 0, 0 };
 }
 
-int MREngine::AppGraphic::create_layer(int x, int y, int w, int h, int trans_color) {
+int MREApi::AppGraphic::create_layer(int x, int y, int w, int h, int trans_color) {
 	auto graphic = Graphic::getPtr();
 
 	if (layers.size() == 0) {
@@ -150,7 +150,7 @@ int MREngine::AppGraphic::create_layer(int x, int y, int w, int h, int trans_col
 		if (w > graphic->width || h > graphic->height)
 			return -1;
 
-		MREngine::canvas_frame_property* cfp = (MREngine::canvas_frame_property*)graphic->base_buf2 - 1;
+		MREApi::canvas_frame_property* cfp = (MREApi::canvas_frame_property*)graphic->base_buf2 - 1;
 
 		cfp->width = w;
 		cfp->height = h;
@@ -162,19 +162,19 @@ int MREngine::AppGraphic::create_layer(int x, int y, int w, int h, int trans_col
 		abort();
 }
 
-int MREngine::AppGraphic::create_layer_ex(int x, int y, int w, int h, int trans_color, int mode, void* buf) {
+int MREApi::AppGraphic::create_layer_ex(int x, int y, int w, int h, int trans_color, int mode, void* buf) {
 	auto graphic = Graphic::getPtr();
 
 	if (mode != VM_BUF)//todo
 		abort();
 
-	MREngine::canvas_signature* cs = (MREngine::canvas_signature*)((unsigned char*)buf - VM_CANVAS_DATA_OFFSET);
+	MREApi::canvas_signature* cs = (MREApi::canvas_signature*)((unsigned char*)buf - VM_CANVAS_DATA_OFFSET);
 	if (memcmp(cs->magic, CANVAS_MAGIC, 9)) {
-		cs = (MREngine::canvas_signature*)((unsigned char*)buf);
+		cs = (MREApi::canvas_signature*)((unsigned char*)buf);
 		if (memcmp(cs->magic, CANVAS_MAGIC, 9))
 			return -1;
 	}
-	MREngine::canvas_frame_property* cfp = (MREngine::canvas_frame_property*)(cs + 1);
+	MREApi::canvas_frame_property* cfp = (MREApi::canvas_frame_property*)(cs + 1);
 	unsigned short* buf16 = (unsigned short*)(cfp + 1);
 
 	layers.push_back({ buf16, x, y, w, h, trans_color, {0, 0, (short)w, (short)h, 0} });
@@ -182,7 +182,7 @@ int MREngine::AppGraphic::create_layer_ex(int x, int y, int w, int h, int trans_
 	return layers.size() - 1;
 }
 
-int MREngine::AppGraphic::delete_layer(int handle)
+int MREApi::AppGraphic::delete_layer(int handle)
 {
 	if (handle < 0 || handle != layers.size() - 1) // TODO check this;
 		return -1;
@@ -192,14 +192,14 @@ int MREngine::AppGraphic::delete_layer(int handle)
 	return 0;
 }
 
-void* MREngine::AppGraphic::get_layer_buf(int handle) {
+void* MREApi::AppGraphic::get_layer_buf(int handle) {
 	if (handle < 0 || handle >= layers.size())
 		return 0;
 	return layers[handle].buf;
 }
 
 #ifdef DEBUG_WINDOW
-void MREngine::AppGraphic::imgui_layers() {
+void MREApi::AppGraphic::imgui_layers() {
 	if (ImGui::Begin("Layers")) {
 		for (int i = 0; i < layers.size(); ++i) {
 			auto& el = layers[i];
@@ -286,7 +286,7 @@ VMINT vm_graphic_clear_layer_bg(VMINT handle) {
 }
 
 VM_GDI_RESULT vm_graphic_translate_layer(VMINT handle, VMINT tx, VMINT ty) {
-	MREngine::AppGraphic& gr = AppContext::get_executing_app_graphic();
+	MREApi::AppGraphic& gr = AppContext::get_executing_app_graphic();
 
 	if (handle < 0 || handle >= gr.layers.size())
 		return -1;
@@ -301,10 +301,10 @@ VMINT vm_graphic_get_bits_per_pixel(void) {
 }
 
 VMUINT16 vm_graphic_get_pixel(VMUINT8* buf, VMINT x, VMINT y) {
-	MREngine::canvas_signature* cs_dst = find_canvas_signature(buf);
+	MREApi::canvas_signature* cs_dst = find_canvas_signature(buf);
 	if (!cs_dst)
 		return 0;
-	MREngine::canvas_frame_property* cfp_dst = (MREngine::canvas_frame_property*)(cs_dst + 1);
+	MREApi::canvas_frame_property* cfp_dst = (MREApi::canvas_frame_property*)(cs_dst + 1);
 	unsigned short* buf16_dst = (unsigned short*)(cfp_dst + 1);
 
 	if (x < 0 || x >= 0 || y < cfp_dst->width || y >= cfp_dst->height)
@@ -316,13 +316,13 @@ VMUINT16 vm_graphic_get_pixel(VMUINT8* buf, VMINT x, VMINT y) {
 void vm_graphic_set_pixel(VMUINT8* buf, VMINT x, VMINT y, VMUINT16 color) {
 	auto& gr = AppContext::get_executing_app_graphic();
 
-	MREngine::canvas_signature* cs_dst = find_canvas_signature(buf);
+	MREApi::canvas_signature* cs_dst = find_canvas_signature(buf);
 	if (!cs_dst)
 		return;
-	MREngine::canvas_frame_property* cfp_dst = (MREngine::canvas_frame_property*)(cs_dst + 1);
+	MREApi::canvas_frame_property* cfp_dst = (MREApi::canvas_frame_property*)(cs_dst + 1);
 	unsigned short* buf16_dst = (unsigned short*)(cfp_dst + 1);
 
-	MREngine::RenderBox b(*cfp_dst);
+	MREApi::RenderBox b(*cfp_dst);
 
 	b.clip(gr.clip);
 	b.clip(gr.clip_by_buf(buf16_dst));
@@ -348,16 +348,16 @@ void vm_graphic_set_pixel_ex(VMINT handle, VMINT x1, VMINT y1) {
 void vm_graphic_line(VMUINT8* buf, VMINT x0, VMINT y0, VMINT x1, VMINT y1, VMUINT16 color) {
 	auto& gr = AppContext::get_executing_app_graphic();
 
-	MREngine::canvas_signature* cs_dst = find_canvas_signature(buf);
+	MREApi::canvas_signature* cs_dst = find_canvas_signature(buf);
 	if (!cs_dst)
 		return;
-	MREngine::canvas_frame_property* cfp_dst = (MREngine::canvas_frame_property*)(cs_dst + 1);
+	MREApi::canvas_frame_property* cfp_dst = (MREApi::canvas_frame_property*)(cs_dst + 1);
 	unsigned short* buf16_dst = (unsigned short*)(cfp_dst + 1);
 
 	if (x0 == x1 && y0 == y1)
 		return vm_graphic_set_pixel(buf, x0, y0, color);
 
-	MREngine::RenderBox b(*cfp_dst);
+	MREApi::RenderBox b(*cfp_dst);
 
 	b.clip(gr.clip);
 	b.clip(gr.clip_by_buf(buf16_dst));
@@ -407,13 +407,13 @@ void vm_graphic_line_ex(VMINT handle, VMINT x0, VMINT y0, VMINT x1, VMINT y1) {
 void vm_graphic_rect(VMUINT8* buf, VMINT x, VMINT y, VMINT width, VMINT height, VMUINT16 color) {
 	auto& gr = AppContext::get_executing_app_graphic();
 
-	MREngine::canvas_signature* cs_dst = find_canvas_signature(buf);
+	MREApi::canvas_signature* cs_dst = find_canvas_signature(buf);
 	if (!cs_dst)
 		return;
-	MREngine::canvas_frame_property* cfp_dst = (MREngine::canvas_frame_property*)(cs_dst + 1);
+	MREApi::canvas_frame_property* cfp_dst = (MREApi::canvas_frame_property*)(cs_dst + 1);
 	unsigned short* buf16_dst = (unsigned short*)(cfp_dst + 1);
 
-	MREngine::RenderBox b(x, y, x + width, y + height);
+	MREApi::RenderBox b(x, y, x + width, y + height);
 
 	b.clip(*cfp_dst);
 	b.clip(gr.clip);
@@ -453,13 +453,13 @@ void vm_graphic_rect_ex(VMINT handle, VMINT x, VMINT y, VMINT width, VMINT heigh
 void vm_graphic_fill_rect(VMUINT8* buf, VMINT x, VMINT y, VMINT width, VMINT height, VMUINT16 line_color, VMUINT16 back_color) {
 	auto& gr = AppContext::get_executing_app_graphic();
 
-	MREngine::canvas_signature* cs_dst = find_canvas_signature(buf);
+	MREApi::canvas_signature* cs_dst = find_canvas_signature(buf);
 	if (!cs_dst)
 		return;
-	MREngine::canvas_frame_property* cfp_dst = (MREngine::canvas_frame_property*)(cs_dst + 1);
+	MREApi::canvas_frame_property* cfp_dst = (MREApi::canvas_frame_property*)(cs_dst + 1);
 	unsigned short* buf16_dst = (unsigned short*)(cfp_dst + 1);
 
-	MREngine::RenderBox b(x, y, x + width, y + height);
+	MREApi::RenderBox b(x, y, x + width, y + height);
 
 	b.clip(*cfp_dst);
 	b.clip(gr.clip);
@@ -500,13 +500,13 @@ inline bool on_round(int dx, int dy, int r) {
 void vm_graphic_roundrect(VMUINT8* buf, VMINT x, VMINT y, VMINT width, VMINT height, VMINT corner_width, VMUINT16 color) {
 	auto& gr = AppContext::get_executing_app_graphic();
 
-	MREngine::canvas_signature* cs_dst = find_canvas_signature(buf);
+	MREApi::canvas_signature* cs_dst = find_canvas_signature(buf);
 	if (!cs_dst)
 		return;
-	MREngine::canvas_frame_property* cfp_dst = (MREngine::canvas_frame_property*)(cs_dst + 1);
+	MREApi::canvas_frame_property* cfp_dst = (MREApi::canvas_frame_property*)(cs_dst + 1);
 	unsigned short* buf16_dst = (unsigned short*)(cfp_dst + 1);
 
-	MREngine::RenderBox b(x, y, x + width , y + height);
+	MREApi::RenderBox b(x, y, x + width , y + height);
 
 	b.clip(*cfp_dst);
 	b.clip(gr.clip);
@@ -555,13 +555,13 @@ inline bool in_round(int dx, int dy, int r) {
 void vm_graphic_fill_roundrect(VMUINT8* buf, VMINT x, VMINT y, VMINT width, VMINT height, VMINT corner_width, VMUINT16 color) {
 	auto& gr = AppContext::get_executing_app_graphic();
 
-	MREngine::canvas_signature* cs_dst = find_canvas_signature(buf);
+	MREApi::canvas_signature* cs_dst = find_canvas_signature(buf);
 	if (!cs_dst)
 		return;
-	MREngine::canvas_frame_property* cfp_dst = (MREngine::canvas_frame_property*)(cs_dst + 1);
+	MREApi::canvas_frame_property* cfp_dst = (MREApi::canvas_frame_property*)(cs_dst + 1);
 	unsigned short* buf16_dst = (unsigned short*)(cfp_dst + 1);
 
-	MREngine::RenderBox b(x, y, x + width, y + height);
+	MREApi::RenderBox b(x, y, x + width, y + height);
 
 	b.clip(*cfp_dst);
 	b.clip(gr.clip);
@@ -599,13 +599,13 @@ void vm_graphic_fill_roundrect_ex(VMINT handle, VMINT x, VMINT y, VMINT width, V
 void vm_graphic_ellipse(VMUINT8* buf, VMINT x, VMINT y, VMINT width, VMINT height, VMUINT16 color) {
 	auto& gr = AppContext::get_executing_app_graphic();
 
-	MREngine::canvas_signature* cs_dst = find_canvas_signature(buf);
+	MREApi::canvas_signature* cs_dst = find_canvas_signature(buf);
 	if (!cs_dst)
 		return;
-	MREngine::canvas_frame_property* cfp_dst = (MREngine::canvas_frame_property*)(cs_dst + 1);
+	MREApi::canvas_frame_property* cfp_dst = (MREApi::canvas_frame_property*)(cs_dst + 1);
 	unsigned short* buf16_dst = (unsigned short*)(cfp_dst + 1);
 
-	MREngine::RenderBox rb(x, y, x + width, y + height);
+	MREApi::RenderBox rb(x, y, x + width, y + height);
 
 	rb.clip(*cfp_dst);
 	rb.clip(gr.clip);
@@ -669,13 +669,13 @@ void vm_graphic_ellipse(VMUINT8* buf, VMINT x, VMINT y, VMINT width, VMINT heigh
 void vm_graphic_fill_ellipse(VMUINT8* buf, VMINT x, VMINT y, VMINT width, VMINT height, VMUINT16 color) {
 	auto& gr = AppContext::get_executing_app_graphic();
 
-	MREngine::canvas_signature* cs_dst = find_canvas_signature(buf);
+	MREApi::canvas_signature* cs_dst = find_canvas_signature(buf);
 	if (!cs_dst)
 		return;
-	MREngine::canvas_frame_property* cfp_dst = (MREngine::canvas_frame_property*)(cs_dst + 1);
+	MREApi::canvas_frame_property* cfp_dst = (MREApi::canvas_frame_property*)(cs_dst + 1);
 	unsigned short* buf16_dst = (unsigned short*)(cfp_dst + 1);
 
-	MREngine::RenderBox b(x, y, x + width, y + height);
+	MREApi::RenderBox b(x, y, x + width, y + height);
 
 	b.clip(*cfp_dst);
 	b.clip(gr.clip);
@@ -733,7 +733,7 @@ void vm_graphic_fill_polygon(VMINT handle, vm_graphic_point* point, VMINT npoint
 
 	auto& layer = layers[handle];
 
-	MREngine::RenderBox b(point[0].x, point[0].y, point[0].x + 1, point[0].y +1);
+	MREApi::RenderBox b(point[0].x, point[0].y, point[0].x + 1, point[0].y +1);
 
 	for (int i = 1; i < npoints; ++i) 
 		b.include(point[i].x, point[i].y);
@@ -787,7 +787,7 @@ void vm_graphic_gradient_paint_rect(VMINT handle, VMINT x1, VMINT y1, VMINT x2, 
 	auto& layer = layers[handle];
 	unsigned short* buf16_dst = (unsigned short*)layer.buf;
 
-	MREngine::RenderBox b(x1, y1, x2, y2);
+	MREApi::RenderBox b(x1, y1, x2, y2);
 
 	b.clip(layer);
 	b.clip(gr.clip);

@@ -65,13 +65,13 @@ Midi::~Midi() {
 	adl_close(midi_player);
 }
 
-int* MREngine::AppAudio::tmp_int_p = 0;
+int* MREApi::AppAudio::tmp_int_p = 0;
 
-void MREngine::AppAudio::init() {
+void MREApi::AppAudio::init() {
 	tmp_int_p = (int*)Memory::shared_malloc(sizeof(int));
 }
 
-MREngine::AppAudio::~AppAudio() {
+MREApi::AppAudio::~AppAudio() {
 	for (int i = 0; i < midis.size(); ++i)
 		if (midis.is_active(i)) {
 			midis[i]->stop();
@@ -156,7 +156,7 @@ VMINT vm_midi_play(VMINT resid, VMINT repeat, void (*f)(VMINT handle, VMINT even
 }
 
 VMINT vm_midi_play_ex(VMINT resid, VMUINT start_time, VMINT repeat, VMUINT path, void (*f)(VMINT handle, VMINT event)) {
-	MREngine::Resources& resources = AppContext::get_executing_app_resources();
+	MREApi::Resources& resources = AppContext::get_executing_app_resources();
 	auto& audio = AppContext::get_executing_app_audio();
 
 	VMUINT8* buf = resources.call_res_provider(resid, audio.tmp_int_p);
@@ -207,7 +207,7 @@ VMINT vm_midi_play_by_bytes_ex(VMUINT8* midibuf, VMINT len, VMUINT start_time,
 }
 
 VMINT vm_midi_pause(VMINT handle) {
-	MREngine::AppAudio& audio = AppContext::get_executing_app_audio();
+	MREApi::AppAudio& audio = AppContext::get_executing_app_audio();
 
 	if (audio.midis.is_active(handle)) {
 		audio.midis[handle]->pause();
@@ -217,7 +217,7 @@ VMINT vm_midi_pause(VMINT handle) {
 }
 
 VMINT vm_midi_get_time(VMINT handle, VMUINT* current_time) {
-	MREngine::AppAudio& audio = AppContext::get_executing_app_audio();
+	MREApi::AppAudio& audio = AppContext::get_executing_app_audio();
 
 	if (audio.midis.is_active(handle) && !audio.midis[handle]->done) {
 		*current_time = audio.midis[handle]->getPlayingOffset().
@@ -232,7 +232,7 @@ VMINT vm_midi_get_time(VMINT handle, VMUINT* current_time) {
 }
 
 void vm_midi_stop(VMINT handle) {
-	MREngine::AppAudio& audio = AppContext::get_executing_app_audio();
+	MREApi::AppAudio& audio = AppContext::get_executing_app_audio();
 
 	if (audio.midis.is_active(handle)) {
 		audio.midis[handle]->stop();
@@ -241,7 +241,7 @@ void vm_midi_stop(VMINT handle) {
 	}
 }
 void vm_midi_stop_all(void) {
-	MREngine::AppAudio& audio = AppContext::get_executing_app_audio();
+	MREApi::AppAudio& audio = AppContext::get_executing_app_audio();
 
 	for (int i = 0; i < audio.midis.size(); ++i)
 		if (audio.midis.is_active(i)) {

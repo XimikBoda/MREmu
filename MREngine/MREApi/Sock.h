@@ -4,7 +4,7 @@
 #include <memory>
 #include <variant>
 
-namespace MREngine {
+namespace MREApi {
     class TcpSock;
     class UdpSock;
 

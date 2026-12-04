@@ -173,7 +173,7 @@ VMINT vm_graphic_flush_layer(VMINT* layer_handles, VMINT count) {//TODO
 	if (layer_handles == 0)
 		return -1;
 
-	MREngine::AppGraphic& gr = AppContext::get_executing_app_graphic();
+	MREApi::AppGraphic& gr = AppContext::get_executing_app_graphic();
 
 	for (int i = 0; i < count; ++i)
 		if (layer_handles[i] < 0 || layer_handles[i] >= gr.layers.size())
@@ -217,7 +217,7 @@ VM_GDI_RESULT vm_graphic_flatten_layer(VMINT* hhandle, VMINT count) {
 	if (hhandle == 0)
 		return -1;
 
-	MREngine::AppGraphic& gr = AppContext::get_executing_app_graphic();
+	MREApi::AppGraphic& gr = AppContext::get_executing_app_graphic();
 
 	for (int i = 0; i < count; ++i)
 		if (hhandle[i] < 0 || hhandle[i] >= gr.layers.size())
@@ -269,19 +269,19 @@ void vm_graphic_blt(VMBYTE* dst_disp_buf, VMINT x_dest, VMINT y_dest, VMBYTE* sr
 	if (dst_disp_buf == 0 || src_disp_buf == 0)
 		return;
 
-	MREngine::canvas_signature* cs_dst = find_canvas_signature(dst_disp_buf);
-	MREngine::canvas_signature* cs_src = find_canvas_signature(src_disp_buf);
+	MREApi::canvas_signature* cs_dst = find_canvas_signature(dst_disp_buf);
+	MREApi::canvas_signature* cs_src = find_canvas_signature(src_disp_buf);
 	if (!cs_dst || !cs_src)
 		return;
-	MREngine::canvas_frame_property* cfp_dst = (MREngine::canvas_frame_property*)(cs_dst + 1);
-	MREngine::canvas_frame_property* cfp_src = get_canvas_frame_by_ind(cs_src, frame_index);
+	MREApi::canvas_frame_property* cfp_dst = (MREApi::canvas_frame_property*)(cs_dst + 1);
+	MREApi::canvas_frame_property* cfp_src = get_canvas_frame_by_ind(cs_src, frame_index);
 	void* buf_dst = (void*)(cfp_dst + 1);
 	void* buf_src = (void*)(cfp_src + 1);
 
 	if (!cfp_src)
 		return;
 
-	MREngine::RenderBox b(x_dest, y_dest, x_dest + width, y_dest + height);
+	MREApi::RenderBox b(x_dest, y_dest, x_dest + width, y_dest + height);
 
 	b.clip(*cfp_dst);
 	b.clip(gr.clip);
@@ -310,19 +310,19 @@ void vm_graphic_blt_ex(VMBYTE* dst_disp_buf, VMINT x_dest, VMINT y_dest, VMBYTE*
 	if (dst_disp_buf == 0 || src_disp_buf == 0)
 		return;
 
-	MREngine::canvas_signature* cs_dst = find_canvas_signature(dst_disp_buf);
-	MREngine::canvas_signature* cs_src = find_canvas_signature(src_disp_buf);
+	MREApi::canvas_signature* cs_dst = find_canvas_signature(dst_disp_buf);
+	MREApi::canvas_signature* cs_src = find_canvas_signature(src_disp_buf);
 	if (!cs_dst || !cs_src)
 		return;
-	MREngine::canvas_frame_property* cfp_dst = (MREngine::canvas_frame_property*)(cs_dst + 1);
-	MREngine::canvas_frame_property* cfp_src = get_canvas_frame_by_ind(cs_src, frame_index);
+	MREApi::canvas_frame_property* cfp_dst = (MREApi::canvas_frame_property*)(cs_dst + 1);
+	MREApi::canvas_frame_property* cfp_src = get_canvas_frame_by_ind(cs_src, frame_index);
 	void* buf_dst = (void*)(cfp_dst + 1);
 	void* buf_src = (void*)(cfp_src + 1);
 
 	if (!cfp_src)
 		return;
 
-	MREngine::RenderBox b(x_dest, y_dest, x_dest + width, y_dest + height);
+	MREApi::RenderBox b(x_dest, y_dest, x_dest + width, y_dest + height);
 
 	b.clip(*cfp_dst);
 	b.clip(gr.clip);
@@ -351,12 +351,12 @@ void vm_graphic_rotate(VMBYTE* buf, VMINT x_des, VMINT y_des,
 	if (buf == 0 || src_buf == 0)
 		return;
 
-	MREngine::canvas_signature* cs_dst = find_canvas_signature(buf);
-	MREngine::canvas_signature* cs_src = find_canvas_signature(src_buf);
+	MREApi::canvas_signature* cs_dst = find_canvas_signature(buf);
+	MREApi::canvas_signature* cs_src = find_canvas_signature(src_buf);
 	if (!cs_dst || !cs_src)
 		return;
-	MREngine::canvas_frame_property* cfp_dst = (MREngine::canvas_frame_property*)(cs_dst + 1);
-	MREngine::canvas_frame_property* cfp_src = get_canvas_frame_by_ind(cs_src, frame_index);
+	MREApi::canvas_frame_property* cfp_dst = (MREApi::canvas_frame_property*)(cs_dst + 1);
+	MREApi::canvas_frame_property* cfp_src = get_canvas_frame_by_ind(cs_src, frame_index);
 	void* buf_dst = (void*)(cfp_dst + 1);
 	void* buf_src = (void*)(cfp_src + 1);
 
@@ -369,7 +369,7 @@ void vm_graphic_rotate(VMBYTE* buf, VMINT x_des, VMINT y_des,
 	if (degrees == VM_ROTATE_DEGREE_90 || degrees == VM_ROTATE_DEGREE_270)
 		std::swap(width, height);
 
-	MREngine::RenderBox b(x_des, y_des, x_des + width, y_des + height);
+	MREApi::RenderBox b(x_des, y_des, x_des + width, y_des + height);
 
 	b.clip(*cfp_dst);
 	b.clip(gr.clip);
@@ -436,12 +436,12 @@ void vm_graphic_mirror(VMBYTE* buf, VMINT x_des, VMINT y_des, VMBYTE* src_buf, V
 	if (buf == 0 || src_buf == 0)
 		return;
 
-	MREngine::canvas_signature* cs_dst = find_canvas_signature(buf);
-	MREngine::canvas_signature* cs_src = find_canvas_signature(src_buf);
+	MREApi::canvas_signature* cs_dst = find_canvas_signature(buf);
+	MREApi::canvas_signature* cs_src = find_canvas_signature(src_buf);
 	if (!cs_dst || !cs_src)
 		return;
-	MREngine::canvas_frame_property* cfp_dst = (MREngine::canvas_frame_property*)(cs_dst + 1);
-	MREngine::canvas_frame_property* cfp_src = get_canvas_frame_by_ind(cs_src, frame_index);
+	MREApi::canvas_frame_property* cfp_dst = (MREApi::canvas_frame_property*)(cs_dst + 1);
+	MREApi::canvas_frame_property* cfp_src = get_canvas_frame_by_ind(cs_src, frame_index);
 	void* buf_dst = (void*)(cfp_dst + 1);
 	void* buf_src = (void*)(cfp_src + 1);
 
@@ -451,7 +451,7 @@ void vm_graphic_mirror(VMBYTE* buf, VMINT x_des, VMINT y_des, VMBYTE* src_buf, V
 	int width = cfp_src->width;
 	int height = cfp_src->height;
 
-	MREngine::RenderBox b(x_des, y_des, x_des + width, y_des + height);
+	MREApi::RenderBox b(x_des, y_des, x_des + width, y_des + height);
 
 	b.clip(*cfp_dst);
 	b.clip(gr.clip);

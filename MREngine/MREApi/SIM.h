@@ -1,7 +1,7 @@
 #pragma once
 #include <cstdint>
 
-namespace MREngine {
+namespace MREApi {
 	namespace SIM {
 		void init();
 	};

@@ -98,10 +98,10 @@ int main(int argc, char** argv) {
 	Network network;
 	Graphic graphic;
 
-	MREngine::SIM::init();
-	MREngine::System::init();
-	MREngine::CharSet::init();
-	MREngine::AppAudio::init();
+	MREApi::SIM::init();
+	MREApi::System::init();
+	MREApi::CharSet::init();
+	MREApi::AppAudio::init();
 
 #ifdef ANDROID
 	sf::RenderWindow win_device(sf::VideoMode::getDesktopMode(), "MREmu");

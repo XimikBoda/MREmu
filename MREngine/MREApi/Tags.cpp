@@ -10,7 +10,7 @@
 
 using namespace std::string_literals;
 
-bool MREngine::Tags::load(std::vector<uint8_t>& file)
+bool MREApi::Tags::load(std::vector<uint8_t>& file)
 {
 	raw_tags.clear();
 
@@ -44,7 +44,7 @@ bool MREngine::Tags::load(std::vector<uint8_t>& file)
 	return true;
 }
 
-bool MREngine::Tags::is_ads() {
+bool MREApi::Tags::is_ads() {
 	if (!is_tag_exist(VM_CE_INFO_FILE_TYPE))
 		return 0;
 
@@ -52,7 +52,7 @@ bool MREngine::Tags::is_ads() {
 	return (t == 0 || t == 1 || t == 5);
 }
 
-bool MREngine::Tags::is_vre_ads() {
+bool MREApi::Tags::is_vre_ads() {
 	if (!is_tag_exist(VM_CE_INFO_COMPILER))
 		return 0;
 
@@ -60,29 +60,29 @@ bool MREngine::Tags::is_vre_ads() {
 	return t == 1;
 }
 
-bool MREngine::Tags::is_simple_ads() {
+bool MREApi::Tags::is_simple_ads() {
 	int t = read_uint32(VM_CE_INFO_FILE_TYPE);
 
 	return (t == 5);
 }
 
-bool MREngine::Tags::is_zipped() {
+bool MREApi::Tags::is_zipped() {
 	return read_bool(VM_CE_INFO_RO_RW_ZIP);
 }
 
-bool MREngine::Tags::is_tags_ucs2() {
+bool MREApi::Tags::is_tags_ucs2() {
 	return read_bool(VM_CE_INFO_CHARSET);
 }
 
-uint32_t MREngine::Tags::get_ram() {
+uint32_t MREApi::Tags::get_ram() {
 	return read_uint32(VM_CE_INFO_MEM_REQ);
 }
 
-std::u8string MREngine::Tags::get_dev_name() {
+std::u8string MREApi::Tags::get_dev_name() {
 	return read_string(VM_CE_INFO_DEV);
 }
 
-std::u8string MREngine::Tags::get_app_name() {
+std::u8string MREApi::Tags::get_app_name() {
 	if(is_tag_exist(VM_CE_INFO_NAME))
 		return read_string(VM_CE_INFO_NAME);
 	else if(is_tag_exist(VM_CE_INFO_NAME_LIST)) {
@@ -93,7 +93,7 @@ std::u8string MREngine::Tags::get_app_name() {
 	return u8"";
 }
 
-std::u8string MREngine::Tags::raw_to_u8(void* data, int size) {
+std::u8string MREApi::Tags::raw_to_u8(void* data, int size) {
 	if (is_tags_ucs2()) {
 		auto str16 = std::u16string((char16_t*)data, size / 2);
 		return ucs2_to_utf8(str16);
@@ -104,16 +104,16 @@ std::u8string MREngine::Tags::raw_to_u8(void* data, int size) {
 }
 
 
-bool MREngine::Tags::read_bool(int id) {
+bool MREApi::Tags::read_bool(int id) {
 	return read_uint32(id);
 }
 
-bool MREngine::Tags::is_tag_exist(int id) {
+bool MREApi::Tags::is_tag_exist(int id) {
 	auto it = raw_tags.find(id);
 	return it != raw_tags.end();
 }
 
-uint32_t MREngine::Tags::read_uint32(int id) {
+uint32_t MREApi::Tags::read_uint32(int id) {
 	auto it = raw_tags.find(id);
 	if (it != raw_tags.end())
 		if (it->second.size() == 4)
@@ -121,7 +121,7 @@ uint32_t MREngine::Tags::read_uint32(int id) {
 	return 0;
 }
 
-std::u8string MREngine::Tags::read_string(int id) {
+std::u8string MREApi::Tags::read_string(int id) {
 	auto it = raw_tags.find(id);
 	if (it != raw_tags.end())
 		return raw_to_u8(it->second.data(), it->second.size());
@@ -129,7 +129,7 @@ std::u8string MREngine::Tags::read_string(int id) {
 	return u8"";
 }
 
-MREngine::Tags::mstring MREngine::Tags::read_mstring(int id) {
+MREApi::Tags::mstring MREApi::Tags::read_mstring(int id) {
 	mstring res;
 	size_t offset = 0;
 	auto it = raw_tags.find(id);
@@ -146,7 +146,7 @@ MREngine::Tags::mstring MREngine::Tags::read_mstring(int id) {
 	return res;
 }
 
-std::vector<uint8_t> MREngine::Tags::get_raw_tag(int id) {
+std::vector<uint8_t> MREApi::Tags::get_raw_tag(int id) {
 	auto it = raw_tags.find(id);
 	if (it != raw_tags.end())
 		return it->second;
@@ -220,7 +220,7 @@ VMINT vm_get_vm_tag(short* filename, int tag_num, void* buf, int* buf_size) { //
 }
 
 VMINT vm_get_vm_tag_from_rom(VMUINT8* rom, int tag_num, void* buf, int* buf_size) {
-	MREngine::Tags* tags = AppContext::get_tags_by_mem_adr(ADDRESS_TO_EMU(rom));
+	MREApi::Tags* tags = AppContext::get_tags_by_mem_adr(ADDRESS_TO_EMU(rom));
 	if (!tags)
 		return GET_TAG_ERROR;
 

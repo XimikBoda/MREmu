@@ -2,7 +2,7 @@
 #include <vmsys.h>
 #include <string>
 
-namespace MREngine {
+namespace MREApi {
 	namespace CharSet {
 		void init();
 	}

@@ -32,31 +32,31 @@ namespace AppContext {
 		return get_executing_app()->app_memory;
 	}
 
-	MREngine::SystemCallbacks& get_executing_app_system_callbacks() {
+	MREApi::SystemCallbacks& get_executing_app_system_callbacks() {
 		return get_executing_app()->system_callbacks;
 	}
 
-	MREngine::Resources& get_executing_app_resources() {
+	MREApi::Resources& get_executing_app_resources() {
 		return get_executing_app()->resources;
 	}
 
-	MREngine::AppGraphic& get_executing_app_graphic() {
+	MREApi::AppGraphic& get_executing_app_graphic() {
 		return get_executing_app()->graphic;
 	}
 
-	MREngine::Timer& get_executing_app_timer() {
+	MREApi::Timer& get_executing_app_timer() {
 		return get_executing_app()->timer;
 	}
 
-	MREngine::AppIO& get_executing_app_io() {
+	MREApi::AppIO& get_executing_app_io() {
 		return get_executing_app()->io;
 	}
 
-	MREngine::AppAudio& get_executing_app_audio() {
+	MREApi::AppAudio& get_executing_app_audio() {
 		return get_executing_app()->audio;
 	}
 
-	MREngine::AppSock& get_executing_app_sock() {
+	MREApi::AppSock& get_executing_app_sock() {
 		return get_executing_app()->sock;
 	}
 
@@ -76,7 +76,7 @@ namespace AppContext {
 		get_app_manager()->close_app(phandle, soft, pop);
 	}
 
-	MREngine::Tags* get_tags_by_mem_adr(size_t offset_mem) {
+	MREApi::Tags* get_tags_by_mem_adr(size_t offset_mem) {
 		App* app = get_app_manager()->get_app_by_mem_adr(offset_mem);
 		if (app)
 			return &app->tags;

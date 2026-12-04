@@ -28,7 +28,7 @@ static void replaceAll(std::string& str, const std::string& from, const std::str
 	}
 }
 
-MREngine::find_el::find_el(fs::path path_f) {
+MREApi::find_el::find_el(fs::path path_f) {
 	path = Path::path_from_emu(path_f);
 	lfolder = path_f.parent_path();
 
@@ -58,7 +58,7 @@ MREngine::find_el::find_el(fs::path path_f) {
 	first = true;
 }
 
-fs::path MREngine::find_el::next() {
+fs::path MREApi::find_el::next() {
 	fs::directory_iterator end_itr;
 	if (first)
 		first = false;
@@ -73,20 +73,20 @@ fs::path MREngine::find_el::next() {
 	return lfolder / di->path().filename();
 }
 
-MREngine::AppIO::~AppIO() {
+MREApi::AppIO::~AppIO() {
 	for (int i = 0; i < files.size(); ++i)
 		if (files.is_active(i))
 			fclose(files[i]);
 }
 
 void vm_reg_keyboard_callback(vm_key_handler_t handler) {
-	MREngine::AppIO& io = AppContext::get_executing_app_io();
+	MREApi::AppIO& io = AppContext::get_executing_app_io();
 
 	io.key_handler = handler;
 }
 
 void vm_reg_pen_callback(vm_pen_handler_t handler) {
-	MREngine::AppIO& io = AppContext::get_executing_app_io();
+	MREApi::AppIO& io = AppContext::get_executing_app_io();
 
 	io.pen_handler = handler;
 }
@@ -95,7 +95,7 @@ VMFILE vm_file_open(const VMWSTR filename, VMUINT mode, VMUINT binary) {
 	if (!filename)
 		return -1;
 
-	MREngine::AppIO& io = AppContext::get_executing_app_io();
+	MREApi::AppIO& io = AppContext::get_executing_app_io();
 
 	fs::path path = Path::path_from_emu(filename);
 
@@ -148,7 +148,7 @@ VMFILE vm_file_open(const VMWSTR filename, VMUINT mode, VMUINT binary) {
 }
 
 void vm_file_close(VMFILE handle) {
-	MREngine::AppIO& io = AppContext::get_executing_app_io();
+	MREApi::AppIO& io = AppContext::get_executing_app_io();
 
 	if (io.files.is_active(handle)) {
 		FILE* f = io.files[handle];
@@ -160,7 +160,7 @@ void vm_file_close(VMFILE handle) {
 }
 
 VMINT vm_file_read(VMFILE handle, void* data, VMUINT length, VMUINT* nread) {
-	MREngine::AppIO& io = AppContext::get_executing_app_io();
+	MREApi::AppIO& io = AppContext::get_executing_app_io();
 
 	if (!io.files.is_active(handle) || !io.files[handle] || !data || !nread)
 		return -1;
@@ -174,7 +174,7 @@ VMINT vm_file_read(VMFILE handle, void* data, VMUINT length, VMUINT* nread) {
 }
 
 VMINT vm_file_write(VMFILE handle, void* data, VMUINT length, VMUINT* written) {
-	MREngine::AppIO& io = AppContext::get_executing_app_io();
+	MREApi::AppIO& io = AppContext::get_executing_app_io();
 
 	if (!io.files.is_active(handle) || !io.files[handle] || !data || !written)
 		return -1;
@@ -192,7 +192,7 @@ VMINT vm_file_write(VMFILE handle, void* data, VMUINT length, VMUINT* written) {
 }
 
 VMINT vm_file_commit(VMFILE handle) {
-	MREngine::AppIO& io = AppContext::get_executing_app_io();
+	MREApi::AppIO& io = AppContext::get_executing_app_io();
 
 	if (!io.files.is_active(handle) || !io.files[handle])
 		return -1;
@@ -205,7 +205,7 @@ VMINT vm_file_commit(VMFILE handle) {
 }
 
 VMINT vm_file_seek(VMFILE handle, VMINT offset, VMINT base) {
-	MREngine::AppIO& io = AppContext::get_executing_app_io();
+	MREApi::AppIO& io = AppContext::get_executing_app_io();
 
 	if (!io.files.is_active(handle) || !io.files[handle])
 		return -1;
@@ -227,7 +227,7 @@ VMINT vm_file_seek(VMFILE handle, VMINT offset, VMINT base) {
 }
 
 VMINT vm_file_tell(VMFILE handle) {
-	MREngine::AppIO& io = AppContext::get_executing_app_io();
+	MREApi::AppIO& io = AppContext::get_executing_app_io();
 
 	if (!io.files.is_active(handle) || !io.files[handle])
 		return -1;
@@ -241,7 +241,7 @@ VMINT vm_file_tell(VMFILE handle) {
 }
 
 VMINT vm_file_is_eof(VMFILE handle) {
-	MREngine::AppIO& io = AppContext::get_executing_app_io();
+	MREApi::AppIO& io = AppContext::get_executing_app_io();
 
 	if (!io.files.is_active(handle) || !io.files[handle])
 		return -1;
@@ -250,7 +250,7 @@ VMINT vm_file_is_eof(VMFILE handle) {
 }
 
 VMINT vm_file_getfilesize(VMFILE handle, VMUINT* file_size) {
-	MREngine::AppIO& io = AppContext::get_executing_app_io();
+	MREApi::AppIO& io = AppContext::get_executing_app_io();
 
 	if (!io.files.is_active(handle) || !io.files[handle] || !file_size)
 		return -1;
@@ -341,7 +341,7 @@ void find_packer(fs::path& el, struct vm_fileinfo_t* info) {
 VMINT vm_find_first(VMWSTR pathname, struct vm_fileinfo_t* info) {
 	if (info == 0 || pathname == 0)
 		return -1;
-	MREngine::find_el find(Path::UCS2_to_path(pathname));
+	MREApi::find_el find(Path::UCS2_to_path(pathname));
 
 	fs::path el = find.next();
 
@@ -350,13 +350,13 @@ VMINT vm_find_first(VMWSTR pathname, struct vm_fileinfo_t* info) {
 
 	find_packer(el, info);
 
-	MREngine::AppIO& io = AppContext::get_executing_app_io();
+	MREApi::AppIO& io = AppContext::get_executing_app_io();
 
 	return io.find.push(find);
 }
 
 VMINT vm_find_next(VMINT handle, struct vm_fileinfo_t* info) {
-	MREngine::AppIO& io = AppContext::get_executing_app_io();
+	MREApi::AppIO& io = AppContext::get_executing_app_io();
 
 	if (!io.find.is_active(handle))
 		return -1;
@@ -372,7 +372,7 @@ VMINT vm_find_next(VMINT handle, struct vm_fileinfo_t* info) {
 	return 0;
 }
 void vm_find_close(VMINT handle) {
-	MREngine::AppIO& io = AppContext::get_executing_app_io();
+	MREApi::AppIO& io = AppContext::get_executing_app_io();
 
 	io.find.remove(handle);
 }
@@ -403,7 +403,7 @@ VMINT vm_find_first_ext(VMWSTR pathname, vm_fileinfo_ext* direntry) {
 	if (direntry == 0 || pathname == 0)
 		return -1;
 
-	MREngine::find_el find(Path::UCS2_to_path(pathname));
+	MREApi::find_el find(Path::UCS2_to_path(pathname));
 
 	fs::path el = find.next();
 
@@ -412,13 +412,13 @@ VMINT vm_find_first_ext(VMWSTR pathname, vm_fileinfo_ext* direntry) {
 
 	find_ext_packer(el, direntry);
 
-	MREngine::AppIO& io = AppContext::get_executing_app_io();
+	MREApi::AppIO& io = AppContext::get_executing_app_io();
 
 	return io.find_ext.push(find);
 }
 
 VMINT vm_find_next_ext(VMINT handle, vm_fileinfo_ext* direntry) {
-	MREngine::AppIO& io = AppContext::get_executing_app_io();
+	MREApi::AppIO& io = AppContext::get_executing_app_io();
 
 	if (!io.find_ext.is_active(handle))
 		return -1;
@@ -435,7 +435,7 @@ VMINT vm_find_next_ext(VMINT handle, vm_fileinfo_ext* direntry) {
 }
 
 void vm_find_close_ext(VMINT handle) {
-	MREngine::AppIO& io = AppContext::get_executing_app_io();
+	MREApi::AppIO& io = AppContext::get_executing_app_io();
 
 	io.find_ext.remove(handle);
 }

@@ -1,7 +1,5 @@
 ﻿set(TARGET_NAME "MREngine")
 
-#set(CMAKE_FOLDER "MREmu")
-
 FILE(GLOB_RECURSE headers CONFIGURE_DEPENDS "*.h")
 FILE(GLOB_RECURSE sources CONFIGURE_DEPENDS "*.cpp")
 
@@ -40,5 +38,3 @@ if(CAPSTONE)
 endif()
 
 target_include_directories(${TARGET_NAME} PUBLIC ".")
-
-#unset(CMAKE_FOLDER)

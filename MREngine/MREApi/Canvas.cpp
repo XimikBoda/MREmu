@@ -19,12 +19,12 @@ static unsigned char clamp(unsigned int x) {
 void canvas_to_texture(std::pair<void*, sf::Texture>& p) {
 	static std::vector<unsigned char> pix_data;
 
-	MREngine::canvas_signature* cs = (MREngine::canvas_signature*)p.first;
+	MREApi::canvas_signature* cs = (MREApi::canvas_signature*)p.first;
 
 	if (memcmp(cs->magic, CANVAS_MAGIC, 9))
 		return;
 
-	MREngine::canvas_frame_property* cfp = (MREngine::canvas_frame_property*)(cs + 1);
+	MREApi::canvas_frame_property* cfp = (MREApi::canvas_frame_property*)(cs + 1);
 
 	int w = cfp->width, h = cfp->height;
 
@@ -83,7 +83,7 @@ void canvas_to_texture(std::pair<void*, sf::Texture>& p) {
 }
 
 #ifdef DEBUG_WINDOW
-void MREngine::AppGraphic::imgui_canvases() {
+void MREApi::AppGraphic::imgui_canvases() {
 	std::lock_guard lock(canvases_list_mutex);
 	const char* formats[4] = { "RGB565", "RGB", "RGBA", "PARGB" };
 	if (ImGui::Begin("Canvases")) {
@@ -91,14 +91,14 @@ void MREngine::AppGraphic::imgui_canvases() {
 			auto& el = canvases_list[i];
 			canvas_to_texture(el);
 
-			MREngine::canvas_signature* cs = (MREngine::canvas_signature*)el.first;
+			MREApi::canvas_signature* cs = (MREApi::canvas_signature*)el.first;
 
 			if (memcmp(cs->magic, CANVAS_MAGIC, 9)) {
 				ImGui::Text("Wrong canvas magic");
 				continue;
 			}
 
-			MREngine::canvas_frame_property* cfp = (MREngine::canvas_frame_property*)(cs + 1);
+			MREApi::canvas_frame_property* cfp = (MREApi::canvas_frame_property*)(cs + 1);
 
 			int w = cfp->width, h = cfp->height;
 
@@ -113,32 +113,32 @@ void MREngine::AppGraphic::imgui_canvases() {
 }
 #endif
 
-MREngine::canvas_signature* find_canvas_signature(VMUINT8* buf) {
+MREApi::canvas_signature* find_canvas_signature(VMUINT8* buf) {
 	if (!buf)
 		return 0;
 
-	MREngine::canvas_signature* cs = (MREngine::canvas_signature*)buf;
+	MREApi::canvas_signature* cs = (MREApi::canvas_signature*)buf;
 	if (memcmp(cs->magic, CANVAS_MAGIC, 9) == 0)
 		return cs;
-	cs = (MREngine::canvas_signature*)(buf - VM_CANVAS_DATA_OFFSET);
+	cs = (MREApi::canvas_signature*)(buf - VM_CANVAS_DATA_OFFSET);
 	if (memcmp(cs->magic, CANVAS_MAGIC, 9) == 0)
 		return cs;
 	return 0;
 }
 
-MREngine::canvas_frame_property* get_canvas_frame_by_ind(MREngine::canvas_signature* cs, int frame_index) {
+MREApi::canvas_frame_property* get_canvas_frame_by_ind(MREApi::canvas_signature* cs, int frame_index) {
 	if (frame_index > 0)
 		frame_index--;
 	if (frame_index < 0 || frame_index >= cs->frame_count)
 		return 0;
 
-	size_t offset = sizeof(MREngine::canvas_signature);
+	size_t offset = sizeof(MREApi::canvas_signature);
 	for (int i = 0; i < frame_index; ++i) {
-		MREngine::canvas_frame_property* cfp_src = (MREngine::canvas_frame_property*)((uint8_t*)cs + offset);
-		offset += sizeof(MREngine::canvas_frame_property) + cfp_src->offset;
+		MREApi::canvas_frame_property* cfp_src = (MREApi::canvas_frame_property*)((uint8_t*)cs + offset);
+		offset += sizeof(MREApi::canvas_frame_property) + cfp_src->offset;
 	}
 
-	return (MREngine::canvas_frame_property*)((uint8_t*)cs + offset);
+	return (MREApi::canvas_frame_property*)((uint8_t*)cs + offset);
 }
 
 int color_format_size(vm_graphic_color_famat cf) {
@@ -167,15 +167,15 @@ VMINT_CANVAS vm_graphic_create_canvas_cf_FIX(vm_graphic_color_famat cf, VMINT wi
 	if (canvas_buf == 0)
 		return 0;
 
-	MREngine::canvas_signature* cs = (MREngine::canvas_signature*)canvas_buf;
+	MREApi::canvas_signature* cs = (MREApi::canvas_signature*)canvas_buf;
 
-	*cs = MREngine::canvas_signature();
+	*cs = MREApi::canvas_signature();
 	memcpy(cs->magic, CANVAS_MAGIC, 9);
 	cs->color_format = cf;
 
-	MREngine::canvas_frame_property* cfp = (MREngine::canvas_frame_property*)(cs + 1);
+	MREApi::canvas_frame_property* cfp = (MREApi::canvas_frame_property*)(cs + 1);
 
-	*cfp = MREngine::canvas_frame_property();
+	*cfp = MREApi::canvas_frame_property();
 	cfp->width = width;
 	cfp->height = height;
 
@@ -216,25 +216,25 @@ VMUINT8* vm_graphic_get_canvas_buffer_FIX(VMINT_CANVAS hcanvas) {
 }
 
 VMINT vm_graphic_get_canvas_buffer_size_FIX(VMINT_CANVAS hcanvas) { // actually, the full size of all frames with the signature
-	MREngine::canvas_signature* cs = (MREngine::canvas_signature*)(hcanvas);
+	MREApi::canvas_signature* cs = (MREApi::canvas_signature*)(hcanvas);
 	if (!hcanvas || memcmp(cs->magic, CANVAS_MAGIC, 9))
 		return VM_GDI_FAILED;
 
-	size_t offset = sizeof(MREngine::canvas_signature);
+	size_t offset = sizeof(MREApi::canvas_signature);
 	for (int i = 0; i < cs->frame_count; ++i) {
-		MREngine::canvas_frame_property* cfp = (MREngine::canvas_frame_property*)((uint8_t*)hcanvas + offset);
-		offset += sizeof(MREngine::canvas_frame_property) + cfp->offset;
+		MREApi::canvas_frame_property* cfp = (MREApi::canvas_frame_property*)((uint8_t*)hcanvas + offset);
+		offset += sizeof(MREApi::canvas_frame_property) + cfp->offset;
 	}
 
 	return offset;
 }
 
 VMUINT8* vm_graphic_get_img_buffer_FIX(VMINT_CANVAS hcanvas, VMUINT8 frame_index) {
-	MREngine::canvas_signature* cs = (MREngine::canvas_signature*)(hcanvas);
+	MREApi::canvas_signature* cs = (MREApi::canvas_signature*)(hcanvas);
 	if (!hcanvas || memcmp(cs->magic, CANVAS_MAGIC, 9))
 		return 0;
 
-	MREngine::canvas_frame_property* cfp_src = get_canvas_frame_by_ind(cs, frame_index);
+	MREApi::canvas_frame_property* cfp_src = get_canvas_frame_by_ind(cs, frame_index);
 	
 	if (!cfp_src)
 		return 0;
@@ -244,7 +244,7 @@ VMUINT8* vm_graphic_get_img_buffer_FIX(VMINT_CANVAS hcanvas, VMUINT8 frame_index
 
 
 VMINT vm_graphic_get_frame_number_FIX(VMINT_CANVAS hcanvas) {
-	MREngine::canvas_signature* cs = (MREngine::canvas_signature*)(hcanvas);
+	MREApi::canvas_signature* cs = (MREApi::canvas_signature*)(hcanvas);
 	if (!hcanvas || memcmp(cs->magic, CANVAS_MAGIC, 9))
 		return 0;
 
@@ -252,10 +252,10 @@ VMINT vm_graphic_get_frame_number_FIX(VMINT_CANVAS hcanvas) {
 }
 
 VM_GDI_RESULT vm_graphic_canvas_set_trans_color_FIX(VMINT_CANVAS hcanvas, VMINT trans_color) {
-	MREngine::canvas_signature* cs = (MREngine::canvas_signature*)(hcanvas);
+	MREApi::canvas_signature* cs = (MREApi::canvas_signature*)(hcanvas);
 	if (!hcanvas || memcmp(cs->magic, CANVAS_MAGIC, 9))
 		return VM_GDI_FAILED;
-	MREngine::canvas_frame_property* cfp_dst = (MREngine::canvas_frame_property*)(cs + 1);
+	MREApi::canvas_frame_property* cfp_dst = (MREApi::canvas_frame_property*)(cs + 1);
 
 	//TODO frame index
 	cfp_dst->flag = 1;
