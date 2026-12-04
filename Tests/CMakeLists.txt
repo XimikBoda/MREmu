@@ -1,0 +1,15 @@
+enable_testing()
+
+add_executable(Tests
+  Api/Timer.cpp
+)
+
+if (CMAKE_VERSION VERSION_GREATER 3.12)
+  set_property(TARGET Tests PROPERTY CXX_STANDARD 20)
+endif()
+
+target_link_libraries(Tests GTest::gtest_main)
+target_link_libraries(Tests MREngine)
+
+include(GoogleTest)
+gtest_discover_tests(Tests PROPERTIES TIMEOUT 60)

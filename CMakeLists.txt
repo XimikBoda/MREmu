@@ -52,6 +52,7 @@ else()
     set(CAPSTONE FALSE)
 endif()
 
+option(BUILD_TESTS "Build unit tests" OFF)
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/bin)
 
@@ -120,9 +121,12 @@ include_directories("include")
 add_subdirectory (deps)
 
 set(CMAKE_FOLDER "MREmu")
-#add_subdirectory (MREmu/AndroidJni)
 add_subdirectory (MREngine)
 add_subdirectory (MREmu)
+
+if(BUILD_TESTS)
+    add_subdirectory (Tests)
+endif()
 unset(CMAKE_FOLDER)
 
 set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT MREmu)

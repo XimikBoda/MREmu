@@ -37,8 +37,8 @@ class AppManager {
 
 	// Loop
 	bool running = false;
+	bool stop_if_empty = false;
 	std::thread loop_thread;
-
 	void loop();
 
 	// Apps
@@ -61,6 +61,7 @@ public:
 
 	void start();
 	void stop();
+	void start_local(bool stop_if_empty);
 
 	void close_app(int phandle, bool soft, bool pop = false);
 	void close_apps();

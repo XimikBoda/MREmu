@@ -7,9 +7,6 @@
 #include <string>
 #include <vmcert.h>
 
-extern std::string error_message;
-extern bool show_error;
-
 AppManager* AppManager::ptr = nullptr;
 
 AppManager::AppManager() {
@@ -199,8 +196,8 @@ void AppManager::process_event(const Event::launch& ev) {
 			ok = app->load(fd_app->fd, fd_app->path);
 
 		if (!ok) {
-			error_message = "Failed to load VXP file (file not found or access denied):\n" + app->real_path.string();
-			show_error = true;
+			//error_message = "Failed to load VXP file (file not found or access denied):\n" + app->real_path.string();
+			//show_error = true;
 			return;
 		}
 
@@ -213,14 +210,14 @@ void AppManager::process_event(const Event::launch& ev) {
 #endif // WIN32
 
 		if (!app) {
-			error_message = "VXP file format not recognized or unsupported:\n" + app->real_path.string();
-			show_error = true;
+			//error_message = "VXP file format not recognized or unsupported:\n" + app->real_path.string();
+			//show_error = true;
 			return;
 		}
 
 		if (!app->preparation()) {
-			error_message = "VXP preparation failed (corrupt file or invalid ELF):\n" + app->real_path.string();
-			show_error = true;
+			//error_message = "VXP preparation failed (corrupt file or invalid ELF):\n" + app->real_path.string();
+			//show_error = true;
 			return;
 		}
 	}
@@ -404,6 +401,9 @@ void AppManager::loop() {
 		}
 
 		close_apps();
+
+		if (stop_if_empty && is_all_events_empty() && apps.empty())
+			running = false;
 	}
 
 	close_all_apps();
@@ -418,6 +418,12 @@ void AppManager::stop() {
 	running = false;
 	events_cv.notify_one();
 	loop_thread.join();
+}
+
+void AppManager::start_local(bool stop_if_empty) {
+	running = true;
+	this->stop_if_empty = stop_if_empty;
+	loop();
 }
 
 App* AppManager::get_foreground_app() {

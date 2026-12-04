@@ -1,5 +1,7 @@
 #include "MREngine.h"
 
+sf::Clock global_clock;
+
 MREngine::MREngine(bool init_arm) {
     Memory::init(32 * 1024 * 1024);
     if(init_arm)

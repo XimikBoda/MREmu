@@ -29,12 +29,6 @@
 #include <spdlog/sinks/android_sink.h>
 #endif
 
-
-sf::Clock global_clock;
-
-std::string error_message = "";
-bool show_error = false;
-
 int main(int argc, char** argv) {
     std::string app_path = "";
     bool path_is_local = false;
@@ -116,8 +110,8 @@ int main(int argc, char** argv) {
 			mrengine.appManager.push_event(Event::launch{ Event::path_app{app_path, false} });
 		}
 		else {
-			error_message = "VXP file does not exist:\n" + app_path;
-			show_error = true;
+			//error_message = "VXP file does not exist:\n" + app_path;
+			//show_error = true;
 		}
 	}
 	else
@@ -152,17 +146,17 @@ int main(int argc, char** argv) {
 #ifdef DEBUG_WINDOW
 		ImGui::SFML::Update(win_debug, deltaClock.restart());
 
-		if (show_error) {
-			ImGui::OpenPopup("VXP Error");
-			show_error = false; // Only call OpenPopup once
-		}
-		if (ImGui::BeginPopupModal("VXP Error", NULL, ImGuiWindowFlags_AlwaysAutoResize)) {
-			ImGui::Text("%s", error_message.c_str());
-			if (ImGui::Button("OK", ImVec2(120, 0))) {
-				ImGui::CloseCurrentPopup();
-			}
-			ImGui::EndPopup();
-		}
+		//if (show_error) {
+		//	ImGui::OpenPopup("VXP Error");
+		//	show_error = false; // Only call OpenPopup once
+		//}
+		//if (ImGui::BeginPopupModal("VXP Error", NULL, ImGuiWindowFlags_AlwaysAutoResize)) {
+		//	ImGui::Text("%s", error_message.c_str());
+		//	if (ImGui::Button("OK", ImVec2(120, 0))) {
+		//		ImGui::CloseCurrentPopup();
+		//	}
+		//	ImGui::EndPopup();
+		//}
 #endif
 
 		mrengine.graphic.update_screen();
