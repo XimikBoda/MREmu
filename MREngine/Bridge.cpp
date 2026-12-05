@@ -174,6 +174,7 @@ namespace Bridge {
 		// System
 		BIND_FUNC(vm_get_time),
 		BIND_FUNC(vm_get_curr_utc),
+		BIND_FUNC(vm_get_utc),
 		BIND_FUNC(vm_get_sys_time_zone),
 		BIND_FUNC(vm_get_sys_scene),
 		BIND_FUNC(vm_get_malloc_stat),

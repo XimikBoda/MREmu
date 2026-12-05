@@ -22,9 +22,25 @@ void MREApi::System::init()
 	malloc_stat_ptr = Memory::shared_malloc(sizeof(malloc_stat_t));
 }
 
+static std::time_t get_tz_offset_seconds() {
+#ifndef WIN32
+	std::time_t t = std::time(nullptr);
+	std::tm lt = {};
+	localtime_r(&t, &lt);
+	return lt.tm_gmtoff;
+#else
+	auto now = std::chrono::system_clock::now();
+	auto info = std::chrono::current_zone()->get_info(now);
+	return info.offset.count();
+#endif
+}
+
 //MRE API
 
 VMINT vm_get_time(vm_time_t* time) {
+	if (!time)
+		return -1;
+
 	std::time_t t = std::time(nullptr);
 	std::tm* const pTInfo = std::localtime(&t);
 	time->year = 1900 + pTInfo->tm_year;
@@ -37,29 +53,21 @@ VMINT vm_get_time(vm_time_t* time) {
 }
 
 VMINT vm_get_curr_utc(VMUINT* utc) {
-	if (utc == 0)
+	if (!utc)
 		return -1;
-	*utc = std::time(nullptr);
+	*utc = (VMUINT)(std::time(nullptr) + get_tz_offset_seconds());
+	return 0;
+}
+
+VMINT vm_get_utc(VMUINT* utc) {
+	if (!utc)
+		return -1;
+	*utc = (VMUINT)std::time(nullptr);
 	return 0;
 }
 
 float vm_get_sys_time_zone(void) {
-#ifndef WIN32
-    time_t t = time(nullptr);
-    struct tm lt = {0};
-
-    localtime_r(&t, &lt);
-
-    return static_cast<float>(lt.tm_gmtoff) / 3600.0f;
-#else
-    auto now = std::chrono::system_clock::now();
-
-	auto tz = std::chrono::current_zone();
-
-	auto info = tz->get_info(now);
-
-	return static_cast<float>(info.offset.count()) / 3600.0f;
-#endif
+	return (float)(get_tz_offset_seconds()) / 3600.0f;
 }
 
 VMINT vm_get_sys_scene(void) {
