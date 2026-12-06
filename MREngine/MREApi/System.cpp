@@ -15,12 +15,7 @@
 
 namespace fs = std::filesystem;
 
-static void* malloc_stat_ptr = 0;
-
-void MREApi::System::init()
-{
-	malloc_stat_ptr = Memory::shared_malloc(sizeof(malloc_stat_t));
-}
+void MREApi::System::init(){}
 
 static std::time_t get_tz_offset_seconds() {
 #ifndef WIN32
@@ -75,18 +70,9 @@ VMINT vm_get_sys_scene(void) {
 }
 
 malloc_stat_t* vm_get_malloc_stat(void) {
-	malloc_stat_t* stat = (malloc_stat_t*)malloc_stat_ptr;
 	Memory::MemoryManager& mm = AppContext::get_executing_app_memory();
-
-	stat->avail_heap_size = mm.get_free_memory_size();
-	stat->current = mm.get_memory_size() - mm.get_free_memory_size();
-	stat->fail_times = 0;
-	stat->free_count = 0;
-	stat->malloc_count = 0;
-	stat->max_fail_size = 0;
-	stat->peak = 0;
 	
-	return stat;
+	return mm.get_stat_prt();
 }
 
 void* vm_malloc(int size) {

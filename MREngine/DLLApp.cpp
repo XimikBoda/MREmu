@@ -87,6 +87,7 @@ bool DLLApp::preparation()
 		path = "@:\\"s + std::to_string(offset_mem) + ".rom"s;
 
 	app_memory.setup((size_t)mem_location, mem_size);
+	app_memory.turn_on_stat();
 
 	if (resources.vm_res_offset && resources.vm_res_size)
 		resources.scan();

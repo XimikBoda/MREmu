@@ -3,6 +3,7 @@
 #include <malloc.h>
 #include <stdlib.h>
 #include <cstring>
+#include <vmsys.h>
 #include "AppContext.h"
 
 #ifndef WIN32
@@ -118,13 +119,62 @@ namespace Memory {
 		regions.clear();
 	}
 
+	void MemoryManager::turn_on_stat() {
+		if (stat)
+			return;
+
+		stat = (malloc_stat_t*)shared_malloc(sizeof(malloc_stat_t));
+
+		if (!stat)
+			return;
+
+		*stat = {};
+		stat->avail_heap_size = mem_size;
+		stat->current = (VMINT)(mem_size - free_memory_size);
+	}
+
+	malloc_stat_t* MemoryManager::get_stat_prt() {
+		return stat;
+	}
+
+	static void stat_success(malloc_stat_t* stat, size_t size) {
+		if (stat) {
+			stat->malloc_count++;
+			stat->current += size;
+			stat->avail_heap_size -= size;
+			if (stat->peak < stat->current)
+				stat->peak = stat->current;
+		}
+	}
+
+	static void stat_fail(malloc_stat_t* stat, int size) {
+		if (stat) {
+			stat->fail_times++;
+			if (size > 0 && stat->max_fail_size < size)
+				stat->max_fail_size = size;
+		}
+	}
+
+	static void stat_free(malloc_stat_t* stat, size_t size) {
+		if (stat) {
+			stat->free_count++;
+			stat->current -= size;
+			stat->avail_heap_size += size;
+		}
+	}
+
 	size_t MemoryManager::malloc(size_t size, bool allow_protected, size_t align)
 	{
-		if (!size)
+		if (!size) {
+			stat_fail(stat, size);
 			return 0;
+		}
 
-		if (size > free_memory_size - (allow_protected ? 0 : protected_size))
+		size_t reserve = allow_protected ? 0 : protected_size;
+		if (free_memory_size <= reserve || size > free_memory_size - reserve) {
+			stat_fail(stat, static_cast<VMINT>(size));
 			return 0;
+		}
 
 		size_t new_adr = start_adr + (allow_protected ? 0 : protected_size);
 
@@ -135,6 +185,8 @@ namespace Memory {
 			if (new_adr + size <= regions[i].adr) {
 				regions.insert(regions.begin() + i, { new_adr, size });
 				free_memory_size -= size;
+
+				stat_success(stat, size);
 				return new_adr;
 			}
 
@@ -147,9 +199,12 @@ namespace Memory {
 		if (new_adr + size <= start_adr + mem_size) {
 			regions.push_back({ new_adr, size });
 			free_memory_size -= size;
+
+			stat_success(stat, size);
 			return new_adr;
 		}
 
+		stat_fail(stat, size);
 		return 0;
 	}
 
@@ -159,8 +214,8 @@ namespace Memory {
 			return malloc(size);
 
 		if (size == 0) {
-			free(addr);
-			return addr;
+			stat_fail(stat, 0);
+			return 0; // no free on MRE
 		}
 
 		int mem_ind = -1;
@@ -171,12 +226,18 @@ namespace Memory {
 			}
 		}
 
-		if(mem_ind == -1)
-			return malloc(size);
+		if (mem_ind == -1) {
+			spdlog::error("MemoryManager::realloc: invalid pointer {:#x}", addr);
+			return 0;
+		}
 
 		if (size <= regions[mem_ind].size) {
+			stat_free(stat, regions[mem_ind].size);
+
 			free_memory_size += regions[mem_ind].size - size;
 			regions[mem_ind].size = size;
+			
+			stat_success(stat, size);
 			return regions[mem_ind].adr;
 		}
 
@@ -185,8 +246,12 @@ namespace Memory {
 			allow_max_size = regions[mem_ind + 1].adr - regions[mem_ind].adr;
 
 		if (allow_max_size >= size) {
+			stat_free(stat, regions[mem_ind].size);
+
 			free_memory_size -= size - regions[mem_ind].size;
 			regions[mem_ind].size = size;
+
+			stat_success(stat, size);
 			return regions[mem_ind].adr;
 		}
 
@@ -206,15 +271,38 @@ namespace Memory {
 
 	void MemoryManager::free(size_t addr)
 	{
+		if (addr == 0) {
+			stat_free(stat, 0);
+			return;
+		}
+
 		if (addr < start_adr + protected_size)
 			return;
 
 		for (int i = 0; i < regions.size(); ++i) {
 			if (regions[i].adr == addr) {
+
+				stat_free(stat, regions[i].size);
+
 				free_memory_size += regions[i].size;
 				regions.erase(regions.begin() + i);
 				return;
 			}
 		}
+
+		spdlog::error("MemoryManager::free: invalid pointer {:#x}", addr);
+	}
+
+	size_t MemoryManager::get_memory_size() { 
+		return mem_size; 
+	}
+
+	size_t MemoryManager::get_free_memory_size() { 
+		return free_memory_size; 
+	}
+
+	MemoryManager::~MemoryManager() {
+		if (stat)
+			shared_free(stat);
 	}
 }

@@ -242,6 +242,7 @@ bool ArmApp::preparation()
 	reserved_size = (reserved_size + 7) & ~7;
 
 	app_memory.setup((size_t)mem_location, mem_size, reserved_size);
+	app_memory.turn_on_stat();
 	app_memory.malloc(reserved_size, true); // for "protect" code
 
 	if (resources.vm_res_size)
