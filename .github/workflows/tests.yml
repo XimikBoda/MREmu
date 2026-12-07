@@ -1,0 +1,50 @@
+name: Tests
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+
+jobs:
+  test-linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential cmake ninja-build \
+            libx11-dev libxrandr-dev libxcursor-dev libxi-dev \
+            libudev-dev libgl1-mesa-dev libopenal-dev \
+            libflac-dev libvorbis-dev libfreetype-dev libogg-dev
+
+      - name: Cache MRE SDK
+        id: cache-mre-sdk
+        uses: actions/cache@v4
+        with:
+          path: mre-sdk/app/include
+          key: mre-sdk-3.0.00.20-include-only
+          enableCrossOsArchive: true
+
+      - name: Download MRE SDK headers
+        if: steps.cache-mre-sdk.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get install -y innoextract unzip wget
+          mkdir -p mre-sdk && cd mre-sdk
+          wget -q https://github.com/raspiduino/mre-sdk/releases/download/1.0.0/MRE_SDK_3.0.00.20_Normal_Eng.zip
+          unzip -q MRE_SDK_3.0.00.20_Normal_Eng.zip
+          innoextract -s -I "app/include" MRE_SDK_3.0.00.20_Normal_Eng.exe
+          rm -f MRE_SDK_3.0.00.20_Normal_Eng.zip MRE_SDK_3.0.00.20_Normal_Eng.exe
+
+      - name: Build & Run Tests
+        env:
+          MRE_SDK: ${{ github.workspace }}/mre-sdk/app
+          TZ: Europe/Kyiv
+        run: |
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=ON
+          cmake --build build --target Tests --parallel
+          ctest --test-dir build --output-on-failure --timeout 30

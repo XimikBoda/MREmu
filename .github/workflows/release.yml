@@ -87,8 +87,11 @@ jobs:
         env:
           MRE_SDK: ${{ github.workspace }}/mre-sdk/app
         run: |
-          cmake -B build -A ${{ matrix.cmake_arch }} -DIS_NIGHTLY=${{ needs.prepare.outputs.is_nightly }}
+          cmake -B build -A ${{ matrix.cmake_arch }} -DIS_NIGHTLY=${{ needs.prepare.outputs.is_nightly }} -DBUILD_TESTS=ON
           cmake --build build --config Release --parallel
+
+      - name: Run tests (${{ matrix.arch }})
+        run: ctest --test-dir build --output-on-failure --timeout 30 -C Release
 
       - name: Rename binary
         shell: pwsh
@@ -133,8 +136,13 @@ jobs:
           cmake -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_BUILD_RPATH='$ORIGIN' \
-            -DIS_NIGHTLY=${{ needs.prepare.outputs.is_nightly }}
+            -DIS_NIGHTLY=${{ needs.prepare.outputs.is_nightly }} -DBUILD_TESTS=ON
           cmake --build build --parallel
+
+      - name: Run tests
+        env:
+          TZ: Europe/Kyiv
+        run: ctest --test-dir build --output-on-failure --timeout 30
 
       - name: Package
         run: |
