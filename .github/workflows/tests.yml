@@ -40,7 +40,7 @@ jobs:
           innoextract -s -I "app/include" MRE_SDK_3.0.00.20_Normal_Eng.exe
           rm -f MRE_SDK_3.0.00.20_Normal_Eng.zip MRE_SDK_3.0.00.20_Normal_Eng.exe
 
-     - name: Configure & Build
+      - name: Configure & Build
         env:
           MRE_SDK: ${{ github.workspace }}/mre-sdk/app
         run: |
