@@ -83,6 +83,11 @@ jobs:
           enableCrossOsArchive: true
           fail-on-cache-miss: true
 
+      - name: Add OpenAL to PATH
+        shell: pwsh
+        run: |
+          "${{ github.workspace }}\MREmu\deps\SFML\extlibs\bin\${{ matrix.arch }}" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
       - name: Configure & Build (${{ matrix.arch }})
         env:
           MRE_SDK: ${{ github.workspace }}/mre-sdk/app
