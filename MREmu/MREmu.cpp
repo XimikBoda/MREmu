@@ -13,6 +13,7 @@
 #include "MREngine.h"
 #include "Log.h"
 #include "Path.h"
+#include "Icon.h"
 
 #include "Device/Device.h"
 
@@ -90,6 +91,16 @@ int main(int argc, char** argv) {
 
 	sf::RenderWindow win_device(sf::VideoMode(240, 320 + 208), "MREmu Device");
 	win_device.setFramerateLimit(60);
+
+	{
+		sf::Image im;
+		im.loadFromMemory(MREmu_16x16_alt_png, MREmu_16x16_alt_png_len);
+		win_device.setIcon(im.getSize().x, im.getSize().y, im.getPixelsPtr());
+#ifdef DEBUG_WINDOW
+		win_debug.setIcon(im.getSize().x, im.getSize().y, im.getPixelsPtr());
+#endif
+	}
+
 #endif
 
 	Path::init_directories();

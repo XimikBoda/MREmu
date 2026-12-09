@@ -1,5 +1,5 @@
 ﻿set(SOURCES 
-						"MREmu.cpp" "MREmu.h" 
+						"MREmu.cpp" "MREmu.h" "Icon.h"
 						"Android.cpp" "Android.h"
 )
 
@@ -35,6 +35,8 @@ if (ANDROID)
 endif()
 
 if(WIN32)
+    set(APP_ICON_PATH "${CMAKE_SOURCE_DIR}/MREmu/MREmu.ico")
+
     configure_file(
         "${CMAKE_SOURCE_DIR}/cmake/app.rc.in"
         "${GENERATED_DIR}/app.rc"
