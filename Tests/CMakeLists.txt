@@ -1,7 +1,5 @@
 set(TARGET_NAME "Tests")
 
-enable_testing()
-
 FILE(GLOB_RECURSE headers CONFIGURE_DEPENDS "*.h")
 FILE(GLOB_RECURSE sources CONFIGURE_DEPENDS "*.cpp")
 

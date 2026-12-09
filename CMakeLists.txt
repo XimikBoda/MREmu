@@ -125,6 +125,7 @@ add_subdirectory (MREngine)
 add_subdirectory (MREmu)
 
 if(BUILD_TESTS)
+    enable_testing()
     add_subdirectory (Tests)
 endif()
 unset(CMAKE_FOLDER)
