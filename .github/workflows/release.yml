@@ -95,6 +95,15 @@ jobs:
           cmake -B build -A ${{ matrix.cmake_arch }} -DIS_NIGHTLY=${{ needs.prepare.outputs.is_nightly }} -DBUILD_TESTS=ON
           cmake --build build --config Release --parallel
 
+      - name: Check missing DLLs
+        if: always()
+        shell: bash
+        run: |
+          echo "PATH=$PATH"
+          ls -la MREmu/deps/SFML/extlibs/bin/${{ matrix.arch }} || true
+          ls -la bin/Release || true
+          ldd bin/Release/Tests.exe || true
+
       - name: Run tests (${{ matrix.arch }})
         run: ctest --test-dir build --output-on-failure --timeout 30 -C Release
 
