@@ -15,4 +15,4 @@ target_link_libraries(${TARGET_NAME} GTest::gtest_main)
 target_link_libraries(${TARGET_NAME} MREngine)
 
 include(GoogleTest)
-gtest_discover_tests(${TARGET_NAME} PROPERTIES TIMEOUT 60)
+gtest_discover_tests(${TARGET_NAME} DISCOVERY_MODE PRE_TEST PROPERTIES TIMEOUT 60)

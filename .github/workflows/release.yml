@@ -121,7 +121,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            build-essential cmake ninja-build \
+            build-essential cmake ninja-build xvfb \
             libx11-dev libxrandr-dev libxcursor-dev libxi-dev \
             libudev-dev libgl1-mesa-dev libopenal-dev \
             libflac-dev libvorbis-dev libfreetype-dev libogg-dev
@@ -147,7 +147,7 @@ jobs:
       - name: Run tests
         env:
           TZ: Europe/Kyiv
-        run: ctest --test-dir build --output-on-failure --timeout 30
+        run: xvfb-run -a ctest --test-dir build --output-on-failure --timeout 30
 
       - name: Package
         run: |
