@@ -112,10 +112,11 @@ void buf_to_texture(void* buf, int w, int h, sf::Texture& tex) {
 		pix_data[i * 4 + 2] = VM_COLOR_GET_BLUE(buf16[i]);
 		pix_data[i * 4 + 3] = 0xFF;
 	}
-	sf::Image im;
-	im.create(w, h, &pix_data[0]);
 
-	tex.loadFromImage(im);
+	if (tex.getSize().x != w || tex.getSize().y != h)
+		tex.create(w, h);
+
+	tex.update(pix_data.data(), w, h, 0, 0);
 }
 
 MREApi::layer* MREApi::AppGraphic::find_layer_by_buf(void* buf)

@@ -3,6 +3,7 @@
 #include "ArmApp.h"
 #include "DLLApp.h"
 #include "NativeApp.h"
+#include "NativeApps/Screen/AppLoading.h"
 #include "GDB.h"
 #include <string>
 #include <vmcert.h>
@@ -220,6 +221,10 @@ void AppManager::process_event(const Event::launch& ev) {
 			//show_error = true;
 			return;
 		}
+
+		if (app)
+			NativeApps::Screen::AppLoading::start(app->tags.get_app_name(), app->tags.is_vre_ads());
+
 	}
 
 	fix_mtone_wireless(app.get()); // file handle 0 fix
