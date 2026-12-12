@@ -34,12 +34,6 @@ namespace Path {
 		return (base_path / fs::path("screenshots")).make_preferred();
 	}
 
-	bool validate_path(fs::path path) {
-		std::regex pr("^[a-�A-�]:[\\\\\\/](?:[^\\\\\\/:*?\"<>|\\r\\n]+[\\\\\\/]*)*[^\\\\\\/:*?\"<>|\\r\\n]*$"s); // I hope it`s correct
-
-		return std::regex_match(path.string(), pr);
-	}
-
 	fs::path UCS2_to_path(const VMWSTR wstr) {
 		auto u8str = ucs2_to_utf8(wstr);
 #ifndef WIN32

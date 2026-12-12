@@ -30,12 +30,49 @@
 #include <spdlog/sinks/android_sink.h>
 #endif
 
+#ifdef _WIN32
+#include <windows.h>
+#include <shellapi.h>
+
+struct WinUtf8Args {
+	std::vector<std::string> storage;
+	std::vector<char*> argv;
+	int argc = 0;
+
+	WinUtf8Args() {
+		LPWSTR* wargv = CommandLineToArgvW(GetCommandLineW(), &argc);
+		if (!wargv) return;
+
+		storage.reserve(argc);
+		argv.reserve(argc + 1);
+
+		for (int i = 0; i < argc; ++i) {
+			int len = WideCharToMultiByte(CP_UTF8, 0, wargv[i], -1, nullptr, 0, nullptr, nullptr);
+			std::string utf8(len > 0 ? len - 1 : 0, '\0');
+			if (len > 0) {
+				WideCharToMultiByte(CP_UTF8, 0, wargv[i], -1, &utf8[0], len, nullptr, nullptr);
+			}
+			storage.push_back(std::move(utf8));
+			argv.push_back(storage.back().data());
+		}
+		argv.push_back(nullptr);
+		LocalFree(wargv);
+	}
+};
+#endif
+
 int main(int argc, char** argv) {
-    std::string app_path = "";
+    fs::path app_path;
     bool path_is_local = false;
 
 #ifdef WIN32
 	SetConsoleOutputCP(CP_UTF8);
+
+	WinUtf8Args win_args;
+	if (win_args.argc > 0) {
+		argc = win_args.argc;
+		argv = win_args.argv.data();
+	}
 #endif
 
 	Log::set_module("Main");
@@ -52,11 +89,11 @@ int main(int argc, char** argv) {
 #endif
 	}
 	parser.run_and_exit_if_error();
-	app_path = parser.get<std::string>("");
+	app_path = (const char8_t*)parser.get<std::string>("").c_str();
 	path_is_local = parser.get<bool>("l");
 
-	if (app_path.size())
-		spdlog::info("Vxp path from args: {} {}", app_path, path_is_local ? "(local path)" : "");
+	if (app_path.u8string().length())
+		spdlog::info("Vxp path from args: {} {}", (const char*)app_path.u8string().c_str(), path_is_local ? "(local path)" : "");
 
 	fs::current_path(fs::path(argv[0]).parent_path());
 #else
@@ -116,9 +153,9 @@ int main(int argc, char** argv) {
 
 	Device device(win_device);
 
-	if (app_path.size()) {
+	if (app_path.u8string().size()) {
 		if (fs::exists(app_path) || path_is_local) {
-			mrengine.appManager.push_event(Event::launch{ Event::path_app{app_path, false} });
+			mrengine.appManager.push_event(Event::launch{ Event::path_app{app_path, path_is_local} });
 		}
 		else {
 			//error_message = "VXP file does not exist:\n" + app_path;

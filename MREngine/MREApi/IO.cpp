@@ -66,7 +66,7 @@ fs::path MREApi::find_el::next() {
 		di++;
 
 	while (find_recv && di != end_itr &&
-		!std::regex_match(utf8_to_ascii(di->path().filename().u8string()), find_reg))
+		!std::regex_match((const char*)di->path().filename().u8string().c_str(), find_reg))
 		di++;
 	if (di == end_itr)
 		return "";
