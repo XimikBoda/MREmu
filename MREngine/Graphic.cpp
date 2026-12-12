@@ -3,10 +3,12 @@
 #include "AppContext.h"
 #include "Memory.h"
 #include "Path.h"
+#include "Log.h"
 #include <vmgraph.h>
 #include <vmpromng.h>
 #include <format>
 #include <cstring>
+#include <fstream>
 
 #ifdef DEBUG_WINDOW
 #include <imgui.h>
@@ -108,7 +110,18 @@ void Graphic::screenshot() {
 		time.year, time.mon, time.day, time.hour, time.min, time.sec, ms % 1000, (char*)name.c_str());
 
 	auto im = screen_tex.copyToImage();
-	im.saveToFile((Path::get_screenshots_path() / file_name).string());
+	std::vector<sf::Uint8> data;
+	im.saveToMemory(data, "png");
+
+	auto path = Path::get_screenshots_path() / (const char8_t*)file_name.c_str();
+	std::ofstream out(path, std::ios::binary);
+	if (!out.good()) {
+		spdlog::error("Can`t create {} for save screenshot", (const char*)path.u8string().c_str());
+		return;
+	}
+
+	out.write((char*)data.data(), data.size());
+	out.close();
 }
 
 Graphic::~Graphic() {
