@@ -21,6 +21,7 @@ target_link_libraries(${TARGET_NAME} asio::asio)
 target_link_libraries(${TARGET_NAME} miniz)
 target_link_libraries(${TARGET_NAME} mresdk)
 target_link_libraries(${TARGET_NAME} AndroidJni)
+target_link_libraries(${TARGET_NAME} expat)
 
 if(BUILTIN_GDB)
     target_link_libraries(${TARGET_NAME} sfml-network)

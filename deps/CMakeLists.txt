@@ -60,6 +60,19 @@ if(BUILD_TESTS)
     FetchContent_MakeAvailable(googletest)
 endif()
 
+set(EXPAT_BUILD_EXAMPLES FALSE)
+set(EXPAT_BUILD_TOOLS FALSE)
+set(EXPAT_SHARED_LIBS FALSE)
+
+FetchContent_Declare(
+    expat
+    GIT_REPOSITORY https://github.com/libexpat/libexpat/
+    GIT_TAG        R_2_11_0
+    SOURCE_SUBDIR  expat/
+)
+
+FetchContent_MakeAvailable(expat)
+
 add_subdirectory(libADLMIDI) 
 
 add_subdirectory(spdlog) 
