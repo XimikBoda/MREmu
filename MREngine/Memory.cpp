@@ -84,6 +84,12 @@ namespace Memory {
 		return (void*)shared_memory.malloc(size, allow_protected, align);
 	}
 
+
+	void* shared_realloc(void* addr, size_t size) 
+	{
+		return (void*)shared_memory.realloc((size_t)addr, size);
+	}
+
 	void shared_free(void* addr)
 	{
 		shared_memory.free((size_t)addr);
