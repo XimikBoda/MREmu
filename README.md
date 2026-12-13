@@ -26,6 +26,7 @@ For platform-specific dependencies and build instructions, see:
 - [libiconv-cmake](https://github.com/winlibs/libiconv-cmake)
 - [TurboStitchGIF](https://github.com/Ferki-git-creator/TurboStitchGIF-HeaderOnly-Fast-ZeroAllocation-PlatformIndependent-Embedded-C-GIF-Decoder)
 - [miniz](https://github.com/richgel999/miniz)
+- [libexpat](https://github.com/libexpat/libexpat)
 
 ## Documentation and References
 

@@ -63,6 +63,7 @@ endif()
 set(EXPAT_BUILD_EXAMPLES FALSE)
 set(EXPAT_BUILD_TOOLS FALSE)
 set(EXPAT_SHARED_LIBS FALSE)
+set(EXPAT_BUILD_TESTS FALSE)
 
 FetchContent_Declare(
     expat
