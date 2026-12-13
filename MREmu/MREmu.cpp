@@ -153,6 +153,8 @@ int main(int argc, char** argv) {
 
 	Device device(win_device);
 
+	NativeApps::Menu::AppSelector::start();
+
 	if (app_path.u8string().size()) {
 		if (fs::exists(app_path) || path_is_local) {
 			mrengine.appManager.push_event(Event::launch{ Event::path_app{app_path, path_is_local} });
@@ -162,8 +164,6 @@ int main(int argc, char** argv) {
 			//show_error = true;
 		}
 	}
-	else
-		NativeApps::Menu::AppSelector::start();
 		
 	sf::Clock fps;
 
@@ -188,25 +188,10 @@ int main(int argc, char** argv) {
 				break;
 			}
 		}
+		ImGui::SFML::Update(win_debug, deltaClock.restart());
 #endif
 		device.process_events();
 		
-#ifdef DEBUG_WINDOW
-		ImGui::SFML::Update(win_debug, deltaClock.restart());
-
-		//if (show_error) {
-		//	ImGui::OpenPopup("VXP Error");
-		//	show_error = false; // Only call OpenPopup once
-		//}
-		//if (ImGui::BeginPopupModal("VXP Error", NULL, ImGuiWindowFlags_AlwaysAutoResize)) {
-		//	ImGui::Text("%s", error_message.c_str());
-		//	if (ImGui::Button("OK", ImVec2(120, 0))) {
-		//		ImGui::CloseCurrentPopup();
-		//	}
-		//	ImGui::EndPopup();
-		//}
-#endif
-
 		mrengine.graphic.update_screen();
 
 		device.draw();

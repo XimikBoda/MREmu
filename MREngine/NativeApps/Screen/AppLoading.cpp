@@ -36,16 +36,25 @@ namespace NativeApps::Screen::AppLoading {
 
 		auto im = vm_graphic_load_image_resized_FIX(img_prt, img_size, im_w, im_h);
 
-		std::u16string text = u"Loading...";
-		int text_w = vm_graphic_get_string_width((VMWCHAR*)text.c_str());
-		int text_h = vm_graphic_get_string_height((VMWCHAR*)text.c_str());
-		int text_x = (s_w - text_w) / 2;
-		int text_y = im_y + im_h + text_h;
-
 		vm_graphic_fill_rect(screen_buffer, 0, 0, s_w, s_h, 0, 0);
 
 		vm_graphic_blt(screen_buffer, im_x, im_y, (VMBYTE*)im, 0, 0, im_w, im_h, 1);
-		vm_graphic_textout(screen_buffer, text_x, text_y, (VMWCHAR*)text.c_str(), text.length(), 0xFFFF);
+		{
+			std::u16string text = u"Loading...";
+			int text_w = vm_graphic_get_string_width((VMWCHAR*)text.c_str());
+			int text_h = vm_graphic_get_string_height((VMWCHAR*)text.c_str());
+			int text_x = (s_w - text_w) / 2;
+			int text_y = im_y + im_h + text_h;
+			vm_graphic_textout(screen_buffer, text_x, text_y, (VMWCHAR*)text.c_str(), text.length(), 0xFFFF);
+		}
+		{
+			std::u16string text = u"Powered by:";
+			int text_w = vm_graphic_get_string_width((VMWCHAR*)text.c_str());
+			int text_h = vm_graphic_get_string_height((VMWCHAR*)text.c_str());
+			int text_x = 0;
+			int text_y = im_y - text_h - 2;
+			vm_graphic_textout(screen_buffer, text_x, text_y, (VMWCHAR*)text.c_str(), text.length(), 0xFFFF);
+		}
 
 		vm_graphic_flush_layer(&screen_handle, 1);
 
