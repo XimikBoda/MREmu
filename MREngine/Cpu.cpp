@@ -264,7 +264,8 @@ namespace Cpu {
 		cur_cpu_id++;
 
 		if (cur_cpu_id >= ucs.size()) {
-			spdlog::warn("Creating uc_engine from hook at depth {}", cur_cpu_id);
+			if(cur_cpu_id > PREALLOC_CPUS)
+				spdlog::warn("Creating uc_engine from hook at depth {}", cur_cpu_id);
 
 			uc_engine* uc_l = 0;
 

@@ -5,6 +5,7 @@
 
 #include "MREApi/Audio.h"
 #include "MREApi/Resources.h"
+#include "MREApi/XML.h"
 
 #include "Cpu.h"
 #include "GDB.h"
@@ -28,6 +29,7 @@
 #include <vmbitstream.h>
 #include <vmsensor.h>
 #include <vmtel.h>
+#include <vmxml.h>
 #include <vmsock_fix.h>
 #include <vmmissing.h>
 
@@ -39,6 +41,8 @@ const unsigned char bxlr[2] = { 0x70, 0x47 };
 const unsigned char idle_bin[2] = { 0xfe, 0xe7 };
 
 extern uc_engine* uc;
+
+
 
 namespace Bridge {
 	struct br_func {
@@ -466,6 +470,41 @@ namespace Bridge {
 		BIND_FUNC(vm_udp_recvfrom),
 		BIND_FUNC(vm_udp_close),
 
+		// XML
+		{FUNCN(vm_xml_new_parser), [](uc_engine* uc) {
+			write_ret(uc, vm_xml_new_parser(
+				XML_ParcerBridge((VM_XML_PARSER_STRUCT_EMU*)ADDRESS_FROM_EMU(read_arg(uc, 0))).get()
+			));
+		}},
+		{FUNCN(vm_xml_set_doctype_handlers), [](uc_engine* uc) {
+			vm_xml_set_doctype_handlers(
+				XML_ParcerBridge((VM_XML_PARSER_STRUCT_EMU*)ADDRESS_FROM_EMU(read_arg(uc, 0))).get(),
+				(XML_start_doctype_hdlr)ADDRESS_FROM_EMU(read_arg(uc, 1)),
+				(XML_end_doctype_hdlr)ADDRESS_FROM_EMU(read_arg(uc, 2))
+			);
+		}},
+		{FUNCN(vm_xml_set_element_handlers), [](uc_engine* uc) {
+			vm_xml_set_element_handlers(
+				XML_ParcerBridge((VM_XML_PARSER_STRUCT_EMU*)ADDRESS_FROM_EMU(read_arg(uc, 0))).get(),
+				(XML_start_elem_hdlr)ADDRESS_FROM_EMU(read_arg(uc, 1)),
+				(XML_end_elem_hdlr)ADDRESS_FROM_EMU(read_arg(uc, 2))
+			);
+		}},
+		{FUNCN(vm_xml_set_data_handler), [](uc_engine* uc) {
+			vm_xml_set_data_handler(
+				XML_ParcerBridge((VM_XML_PARSER_STRUCT_EMU*)ADDRESS_FROM_EMU(read_arg(uc, 0))).get(),
+				(XML_data_hdlr)ADDRESS_FROM_EMU(read_arg(uc, 1))
+			);
+		}},
+		{FUNCN(vm_xml_parse), [](uc_engine* uc) {
+			write_ret(uc, vm_xml_parse(
+				XML_ParcerBridge((VM_XML_PARSER_STRUCT_EMU*)ADDRESS_FROM_EMU(read_arg(uc, 0))).get(),
+				(const VMCHAR*)ADDRESS_FROM_EMU(read_arg(uc, 1)),
+				read_arg(uc, 2)
+			));
+		}},
+		BIND_FUNC(vm_xml_get_error),
+
 		// Sensor
 		BIND_FUNC(vm_srv_sensor_is_available),
 
@@ -594,17 +633,24 @@ namespace Bridge {
 	int run_cpu(uint32_t adr, int n, ...) {
 		va_list factor;
 
+		std::vector<uint32_t> stack;
+
 		va_start(factor, n);
-		if (n > 4)
-			throw 1;
 		for (int i = 0; i < n; i++) {
 			unsigned int t = va_arg(factor, unsigned int);
-			if (i >= 0)
+			if (i < 4)
 				uc_reg_write(uc, UC_ARM_REG_R0 + i, &t);
+			else
+				stack.push_back(t);
 		}
 		va_end(factor);
 		//write_reg(uc, UC_ARM_REG_LR, (uint64_t)stack_p);
 		write_reg(uc, UC_ARM_REG_LR, (uint64_t)idle_p);
+
+		uint32_t old_sp = read_reg(uc, UC_ARM_REG_SP);
+
+		for (int i = 0; i < stack.size(); ++i)
+			put_to_reg(uc, stack[stack.size() - 1 - i]);
 
 #ifdef GDB
 		if (!GDB::gdb_mode)
@@ -656,6 +702,9 @@ namespace Bridge {
 			}
 		}
 #endif
+		if (stack.size())
+			write_reg(uc, UC_ARM_REG_SP, old_sp);
+
 		return read_reg(uc, UC_ARM_REG_R0);
 	}
 }

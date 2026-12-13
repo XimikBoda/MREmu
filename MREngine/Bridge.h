@@ -12,7 +12,10 @@ namespace Bridge {
 
 	template <typename T>
 	uint32_t prepare_emu_arg(T arg) {
-		if constexpr (std::is_pointer_v<T>) {
+		if constexpr (std::is_null_pointer_v<T>) {
+			return 0;
+		}
+		else if constexpr (std::is_pointer_v<T>) {
 			return (uint32_t)ADDRESS_TO_EMU((void*)arg);
 		}
 		else {
