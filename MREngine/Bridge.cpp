@@ -272,6 +272,7 @@ namespace Bridge {
 		BIND_FUNC(vm_graphic_get_layer_buffer),
 		BIND_FUNC(vm_graphic_clear_layer_bg),
 		BIND_FUNC(vm_graphic_flush_layer),
+		BIND_FUNC(vm_graphic_flush_layer_non_block),
 		BIND_FUNC(vm_graphic_flatten_layer),
 		BIND_FUNC(vm_graphic_translate_layer),
 		BIND_FUNC(vm_graphic_get_bits_per_pixel),
@@ -335,6 +336,7 @@ namespace Bridge {
 		BIND_FUNC_FIX(vm_graphic_load_image_resized),
 		BIND_FUNC_FIX(vm_graphic_load_image_resized_cf),
 		BIND_FUNC_FIX(vm_graphic_get_img_property),
+		BIND_FUNC(vm_graphic_draw_image_from_memory),
 
 		// Graphic Old
 		BIND_FUNC(vm_graphic_lock),

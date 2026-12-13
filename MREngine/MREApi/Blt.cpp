@@ -168,6 +168,18 @@ void master_blt(
 }
 
 VMINT vm_graphic_flush_layer(VMINT* layer_handles, VMINT count) {//TODO
+	{
+		uint64_t millis = (uint64_t)global_clock.getElapsedTime().asMicroseconds(); // TODO
+		const int fps = 30, frame_delay = 1000000 / fps;
+		uint64_t now = millis % frame_delay;
+
+		if (!AppContext::is_executing_app_native())
+			sf::sleep(sf::microseconds(frame_delay - now)); //TODO
+	}
+	return vm_graphic_flush_layer_non_block(layer_handles, count);
+}
+
+VMINT vm_graphic_flush_layer_non_block(VMINT* layer_handles, VMINT count) {
 	auto graphic = Graphic::getPtr();
 
 	if (layer_handles == 0)
@@ -178,15 +190,6 @@ VMINT vm_graphic_flush_layer(VMINT* layer_handles, VMINT count) {//TODO
 	for (int i = 0; i < count; ++i)
 		if (layer_handles[i] < 0 || layer_handles[i] >= gr.layers.size())
 			return -1;
-
-	{
-		uint64_t millis = (uint64_t)global_clock.getElapsedTime().asMicroseconds(); // TODO
-		const int fps = 30, frame_delay = 1000000 / fps;
-		uint64_t now = millis % frame_delay;
-
-		if (!AppContext::is_executing_app_native())
-			sf::sleep(sf::microseconds(frame_delay - now)); //TODO
-	}
 
 	for (int sy = 0; sy < graphic->height; ++sy)
 		for (int sx = 0; sx < graphic->width; ++sx)

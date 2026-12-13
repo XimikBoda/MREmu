@@ -381,3 +381,40 @@ VM_GDI_RESULT vm_graphic_get_img_property_ex(VMUINT8* img_data, VMINT img_len, v
 
 	return VM_GDI_SUCCEED;
 }
+
+VMINT vm_graphic_draw_image_from_memory(VM_GDI_HANDLE dest_layer_handle, VMINT x, VMINT y, VMUINT8* img_data, VMINT img_len) {
+	auto& gr = AppContext::get_executing_app_graphic();
+	auto& layers = gr.layers;
+
+	if (dest_layer_handle < 0 || dest_layer_handle >= layers.size())
+		return VM_GDI_FAILED;
+
+	auto& layer = layers[dest_layer_handle];
+
+	sf::Image im;
+	if (!im.loadFromMemory(img_data, img_len))
+		return VM_GDI_FAILED;
+
+	int width = im.getSize().x;
+	int height = im.getSize().y;
+
+	ColorRGBA* img_buf = (ColorRGBA*)im.getPixelsPtr();
+
+	void* buf = layer.buf;
+
+	MREApi::RenderBox b(x, y, x + width, y + height);
+
+	b.clip(layer.clip);
+	b.clip(gr.clip);
+
+	auto write_func = write_color_funcs[VM_GRAPHIC_COLOR_FORMAT_16];
+
+	for (int sy = b.st_y; sy < b.end_y; ++sy)
+		for (int sx = b.st_x; sx < b.end_x; ++sx) {
+			ColorRGBA color = img_buf[(sy - y) * width + (sx - x)];
+			if(color.a != 0)
+				write_func(buf, sy * layer.w + sx, VM_NO_TRANS_COLOR, color);
+		}
+
+	return VM_GDI_SUCCEED;
+}
