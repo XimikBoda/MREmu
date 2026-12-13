@@ -25,15 +25,13 @@ AppManager* AppManager::getPtr() {
 	return ptr;
 }
 
-void AppManager::fix_mtone_wireless(App* app) {
-	if (app->tags.get_dev_name() == u8"Mtone Wireless") {
+void AppManager::fix_file_handle(App* app) { // some apps (for exaple by "Mtone Wireless") check that handle > 0, but it can be 0
 #ifdef _WIN32
-		auto f = fopen("NUL", "rb");
+	auto f = fopen("NUL", "rb");
 #else
-		auto f = fopen("/dev/null", "rb");
+	auto f = fopen("/dev/null", "rb");
 #endif
-		app->io.files.push(f);
-	}
+	app->io.files.push(f);
 }
 
 void AppManager::run_sys_event(App* app, int event, int param) { // TODO
@@ -227,7 +225,7 @@ void AppManager::process_event(const Event::launch& ev) {
 
 	}
 
-	fix_mtone_wireless(app.get()); // file handle 0 fix
+	fix_file_handle(app.get()); // file handle 0 fix
 
 	int app_phandle = ++phandle_counter;
 

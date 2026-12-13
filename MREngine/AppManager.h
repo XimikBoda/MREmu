@@ -49,7 +49,7 @@ class AppManager {
 	int executing_app = -1; // only for app theard 
 	int phandle_counter = 1;
 
-	void fix_mtone_wireless(App* app);
+	void fix_file_handle(App* app);
 
 	App* push_foreground_app(int phandle, bool fist_time = false);
 	App* pop_foreground_app(int phandle);
