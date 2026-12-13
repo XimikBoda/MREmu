@@ -346,6 +346,11 @@ sf::Time AppManager::get_time_for_nearest_timer()
 {
 	sf::Time nearst = sf::milliseconds(INT32_MAX);
 
+#ifdef BUILTIN_GDB
+	if (GDB::gdb_mode)
+		nearst = sf::milliseconds(16);
+#endif
+
 	for (const auto& it : apps) {
 		sf::Time nearst_for_app = it.second->timer.get_time_for_nearest();
 

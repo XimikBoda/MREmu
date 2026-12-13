@@ -14,6 +14,7 @@
 #include "Log.h"
 #include "Path.h"
 #include "Icon.h"
+#include "GDB.h"
 
 #include "Device/Device.h"
 
@@ -153,6 +154,9 @@ int main(int argc, char** argv) {
 
 	Device device(win_device);
 
+#ifdef BUILTIN_GDB
+	if (!GDB::gdb_mode)
+#endif
 	NativeApps::Menu::AppSelector::start();
 
 	if (app_path.u8string().size()) {

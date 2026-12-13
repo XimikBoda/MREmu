@@ -652,7 +652,7 @@ namespace Bridge {
 		for (int i = 0; i < stack.size(); ++i)
 			put_to_reg(uc, stack[stack.size() - 1 - i]);
 
-#ifdef GDB
+#ifdef BUILTIN_GDB
 		if (!GDB::gdb_mode)
 #endif
 		{
@@ -665,7 +665,7 @@ namespace Bridge {
 				}
 			}
 		}
-#ifdef GDB
+#ifdef BUILTIN_GDB
 		else
 		{
 			write_reg(uc, UC_ARM_REG_PC, (uint64_t)adr & ~1LL);

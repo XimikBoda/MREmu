@@ -25,12 +25,12 @@ target_link_libraries(${TARGET_NAME} expat)
 
 if(BUILTIN_GDB)
     target_link_libraries(${TARGET_NAME} sfml-network)
-    target_compile_definitions(${TARGET_NAME} PRIVATE BUILTIN_GDB)
+    target_compile_definitions(${TARGET_NAME} PUBLIC BUILTIN_GDB)
 endif()
 
 if(DEBUG_WINDOW)
     target_link_libraries(${TARGET_NAME} imgui)
-    target_compile_definitions(${TARGET_NAME} PRIVATE DEBUG_WINDOW)
+    target_compile_definitions(${TARGET_NAME} PUBLIC DEBUG_WINDOW)
 endif()
 
 if(CAPSTONE)

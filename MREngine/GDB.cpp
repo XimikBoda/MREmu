@@ -358,7 +358,7 @@ namespace GDB {
 
 		spdlog::info("GDB vRun path: {}", path);
 
-		AppManager::getPtr()->add_app_for_launch(path, 0);
+		AppManager::getPtr()->push_event(Event::launch{ Event::path_app{path, 1} });
 		make_answer("S00");
 	}
 
