@@ -11,9 +11,11 @@
 #error Unknown pointer size or missing size macros!
 #endif
 
-uint32_t ADDRESS_TO_EMU(void* x);
-uint32_t ADDRESS_TO_EMU(size_t x);
-void* ADDRESS_FROM_EMU(uint32_t x);
+typedef uint32_t emuptr_t;
+
+emuptr_t ADDRESS_TO_EMU(void* x);
+emuptr_t ADDRESS_TO_EMU(size_t x);
+void* ADDRESS_FROM_EMU(emuptr_t x);
 
 #define FUNC_TO_UINT32(x) (uint32_t)(((size_t)(x))&UINT32_MAX)
 

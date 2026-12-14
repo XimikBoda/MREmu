@@ -255,3 +255,99 @@ void vm_midi_stop_all(void) {
 void vm_audio_resume_bg_play(void) {} //TODO
 
 void vm_audio_suspend_bg_play(void) {} //TODO
+
+//void vm_audio_mixed_set_speedup_mode(VMBOOL mode); //TODO
+
+VMINT vm_audio_mixed_open(vm_auido_mixed_open_struct* mixed_open) {
+	if(!mixed_open || !mixed_open->data)
+		return VM_AUDIO_FAILED;
+
+	MREApi::AppAudio& audio = AppContext::get_executing_app_audio();
+
+	std::shared_ptr<sf::Music> music = std::make_shared<sf::Music>();
+
+	if(!music->openFromMemory(mixed_open->data, mixed_open->data_len))
+		return VM_AUDIO_FAILED;
+
+	music->setLoop(mixed_open->repeats > 1);
+
+	return audio.mixed.push(music);
+}
+
+VMINT vm_audio_mixed_play(VMINT handle) {
+	MREApi::AppAudio& audio = AppContext::get_executing_app_audio();
+
+	if (audio.mixed.is_active(handle)) {
+		audio.mixed[handle]->stop();
+		audio.mixed[handle]->play();
+		return VM_AUDIO_SUCCEED;
+	}
+	return VM_AUDIO_FAILED;
+}
+
+VMINT vm_audio_mixed_pause(VMINT handle) {
+	MREApi::AppAudio& audio = AppContext::get_executing_app_audio();
+
+	if (audio.mixed.is_active(handle)) {
+		audio.mixed[handle]->pause();
+		return VM_AUDIO_SUCCEED;
+	}
+	return VM_AUDIO_FAILED;
+}
+
+VMINT vm_audio_mixed_resume(VMINT handle) {
+	MREApi::AppAudio& audio = AppContext::get_executing_app_audio();
+
+	if (audio.mixed.is_active(handle)) {
+		audio.mixed[handle]->play();
+		return VM_AUDIO_SUCCEED;
+	}
+	return VM_AUDIO_FAILED;
+}
+
+VMINT vm_audio_mixed_set_start_time(VMINT handle, VMUINT start_time) {
+	MREApi::AppAudio& audio = AppContext::get_executing_app_audio();
+
+	if (audio.mixed.is_active(handle)) {
+		audio.mixed[handle]->setPlayingOffset(sf::milliseconds(start_time));
+		return VM_AUDIO_SUCCEED;
+	}
+	return VM_AUDIO_FAILED;
+}
+
+VMINT vm_audio_mixed_get_time(VMINT handle, VMUINT* current_time) {
+	MREApi::AppAudio& audio = AppContext::get_executing_app_audio();
+
+	if (current_time && audio.mixed.is_active(handle)) {
+		*current_time = audio.mixed[handle]->getPlayingOffset().asMilliseconds();
+		return VM_AUDIO_SUCCEED;
+	}
+	return VM_AUDIO_FAILED;
+}
+
+void vm_audio_mixed_stop(VMINT handle) {
+	MREApi::AppAudio& audio = AppContext::get_executing_app_audio();
+
+	if (audio.mixed.is_active(handle)) {
+		audio.mixed[handle]->stop();
+	}
+}
+
+void vm_audio_mixed_close(VMINT handle) {
+	MREApi::AppAudio& audio = AppContext::get_executing_app_audio();
+
+	if (audio.mixed.is_active(handle)) {
+		audio.mixed[handle]->stop();
+		audio.mixed.remove(handle);
+	}
+}
+
+void vm_audio_mixed_close_all(void) {
+	MREApi::AppAudio& audio = AppContext::get_executing_app_audio();
+
+	for (int i = 0; i < audio.mixed.size(); ++i)
+		if (audio.mixed.is_active(i)) {
+			audio.mixed[i]->stop();
+			audio.mixed.remove(i);
+		}
+}

@@ -46,7 +46,7 @@ void Graphic::init()
 	screen.resize(width * height);
 	{
 		int image_size = width * height * 2;
-		void* canvas_buf = Memory::shared_malloc(VM_CANVAS_DATA_OFFSET + image_size);
+		void* canvas_buf = Memory::shared_malloc(VM_CANVAS_DATA_OFFSET + image_size * 2);
 
 		if (canvas_buf == 0) abort();
 
@@ -64,7 +64,7 @@ void Graphic::init()
 	}
 	{
 		int image_size = width * height * 2;
-		void* canvas_buf = Memory::shared_malloc(VM_CANVAS_DATA_OFFSET + image_size);
+		void* canvas_buf = Memory::shared_malloc(VM_CANVAS_DATA_OFFSET + image_size * 2);
 
 		if (canvas_buf == 0) abort();
 

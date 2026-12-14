@@ -428,7 +428,21 @@ namespace Bridge {
 		BIND_FUNC(vm_midi_stop),
 		BIND_FUNC(vm_midi_stop_all),
 		BIND_FUNC(vm_audio_resume_bg_play),
-		BIND_FUNC(vm_audio_suspend_bg_play),
+		//BIND_FUNC(vm_audio_mixed_set_speedup_mode),
+		{FUNCN(vm_audio_mixed_open), [](uc_engine* uc) {
+			write_ret(uc, vm_audio_mixed_open(
+				AuidoMixedOpenBridge((vm_auido_mixed_open_struct_emu*)ADDRESS_FROM_EMU(read_arg(uc, 0))).get()
+			));
+		}},
+		BIND_FUNC(vm_audio_mixed_play),
+		BIND_FUNC(vm_audio_mixed_pause),
+		BIND_FUNC(vm_audio_mixed_resume),
+		BIND_FUNC(vm_audio_mixed_set_start_time),
+		BIND_FUNC(vm_audio_mixed_get_time),
+		BIND_FUNC(vm_audio_mixed_stop),
+		BIND_FUNC(vm_audio_mixed_close),
+		BIND_FUNC(vm_audio_mixed_close_all),
+
 
 		// Bitstream
 		BIND_FUNC(vm_bitstream_audio_open),

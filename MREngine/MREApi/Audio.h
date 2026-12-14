@@ -2,8 +2,10 @@
 #include "ItemsMng.h"
 #include <memory>
 #include "../mutex_wrapper.h"
+#include "../Memory.h"
 #include <SFML/Audio/SoundStream.hpp>
 #include <SFML/Audio.hpp>
+#include <vmmm.h>
 #include <adlmidi.h>
 #include <vmbitstream.h>
 #include <condition_variable>
@@ -70,6 +72,8 @@ namespace MREApi {
 
 		sf::Music music;
 
+		ItemsMng<std::shared_ptr<sf::Music>> mixed;
+
 		static int* tmp_int_p;
 
 		static void init();
@@ -120,3 +124,37 @@ void mremu_media_getreadbuffer(VMUINT16** buffer, VMUINT32* buf_len);
 Media_Status mremu_media_record(Media_Format format, mremu_media_handler handler, void* param);
 void mremu_media_readdatadone(VMUINT32 len);
 void mremu_media_stop();
+
+#pragma pack (push, 1)
+struct vm_auido_mixed_open_struct_emu //TODO move to sdk (or not)
+{
+	emuptr_t		data;
+	VMINT32			data_len;
+	VMINT8			format;
+	VMINT8			repeats;
+	VMINT8			output_path;
+	VMBOOL			async_mode;
+	emuptr_t		callback;
+	emuptr_t		user_data;
+};
+#pragma pack(pop)
+
+class AuidoMixedOpenBridge {
+	vm_auido_mixed_open_struct host = {};
+public:
+	AuidoMixedOpenBridge(vm_auido_mixed_open_struct_emu* emu) {
+		if (emu) {
+			host.data = (void*)ADDRESS_FROM_EMU(emu->data);
+			host.data_len = emu->data_len;
+			host.format = (vm_format_enum)emu->format;
+			host.repeats = emu->repeats;
+			host.output_path = emu->output_path;
+			host.async_mode = emu->async_mode;
+			host.callback = (vm_audio_mixed_callback_p)ADDRESS_FROM_EMU(emu->callback);
+			host.user_data = (void*)ADDRESS_FROM_EMU(emu->user_data);
+		}
+	}
+	vm_auido_mixed_open_struct* get() {
+		return &host;
+	}
+};
