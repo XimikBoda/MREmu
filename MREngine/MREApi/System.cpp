@@ -6,6 +6,7 @@
 #include "../AppContext.h"
 #include <vmsys.h>
 #include <vmtel.h>
+#include <vmmissing.h>
 #include <string>
 #include <cstring>
 #include <filesystem>
@@ -161,4 +162,12 @@ VMINT vm_open_wap_url(VMWSTR url) {
 	auto u8str = ucs2_to_utf8(url);
 	spdlog::info("vm_open_wap_url(\"{}\")", (const char*)u8str.c_str());
 	return 0;
+}
+
+VMINT vm_get_sysconf(char* data) {
+	return 1;
+}
+
+VMINT vm_set_sysconf(char* data) {
+	return 1;
 }

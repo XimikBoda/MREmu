@@ -15,6 +15,10 @@ VMINT vm_get_res_header();
 // CharSet
 VMWSTR vm_ucs2_string(VMSTR s);
 
+// Sys
+VMINT vm_get_sysconf(char* data); // IDK what is this
+VMINT vm_set_sysconf(char* data);
+
 #ifdef __cplusplus
 }
 #endif

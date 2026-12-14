@@ -15,6 +15,10 @@ namespace AppContext {
 		return get_app_manager()->get_executing_app();
 	}
 
+	App* get_app_by_phandle(int phandle) {
+		return get_app_manager()->get_app_by_phandle(phandle);
+	}
+
 
 	std::u8string_view get_foreground_app_name() {
 		App* app = get_foreground_app();

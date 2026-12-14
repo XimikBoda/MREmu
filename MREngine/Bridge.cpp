@@ -197,6 +197,8 @@ namespace Bridge {
 		BIND_FUNC(vm_appmgr_get_installed_list),
 		BIND_FUNC(vm_open_wap_url),
 		BIND_FUNC(vm_app_log),
+		BIND_FUNC(vm_get_sysconf),
+		BIND_FUNC(vm_set_sysconf),
 
 		// Program manager
 		BIND_FUNC(vm_pmng_state),

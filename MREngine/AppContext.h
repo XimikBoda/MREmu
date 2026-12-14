@@ -34,6 +34,7 @@ namespace AppContext {
 
 	App* get_foreground_app();
 	App* get_executing_app();
+	App* get_app_by_phandle(int phandle);
 
 	std::u8string_view get_foreground_app_name();
 
