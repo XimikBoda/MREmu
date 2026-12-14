@@ -140,11 +140,12 @@ int MREApi::AppGraphic::create_layer(int x, int y, int w, int h, int trans_color
 	auto graphic = Graphic::getPtr();
 
 	if (layers.size() == 0) {
-		if (x != 0 || y != 0 || w != graphic->width || h != graphic->height)
-			return -1;
+		//if (x != 0 || y != 0 || w != graphic->width || h != graphic->height) //TDO
+		//	return -1;
 
 		layers.push_back({ graphic->base_buf1, x, y, w, h, trans_color, {0, 0, (short)w, (short)h, 0} });
 		active_layer = 0;
+		old_layer = 0;
 		return 0;
 	}
 	else if (layers.size() == 1) {

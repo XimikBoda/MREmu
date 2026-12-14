@@ -88,6 +88,58 @@ void vm_graphic_drawtext(VMINT x, VMINT y, VMWSTR s, VMINT32 length, VMINT color
 	vm_graphic_textout(disp_buf, x, y, s, length, color);
 }
 
+void vm_graphic_setpixel(VMINT x, VMINT y, VMINT color) {
+	MREApi::AppGraphic& gr = AppContext::get_executing_app_graphic();
+
+	VMUINT8* disp_buf = 0;
+
+	if (gr.old_layer != -1)
+		disp_buf = vm_graphic_get_layer_buffer(gr.old_layer);
+	else if (gr.layers.size())
+		disp_buf = (VMUINT8*)gr.layers[0].buf;
+
+	vm_graphic_set_pixel(disp_buf, x, y, color);
+}
+
+void vm_graphic_drawline(VMINT x0, VMINT y0, VMINT x1, VMINT y1, VMINT color) {
+	MREApi::AppGraphic& gr = AppContext::get_executing_app_graphic();
+
+	VMUINT8* disp_buf = 0;
+
+	if (gr.old_layer != -1)
+		disp_buf = vm_graphic_get_layer_buffer(gr.old_layer);
+	else if (gr.layers.size())
+		disp_buf = (VMUINT8*)gr.layers[0].buf;
+
+	vm_graphic_line(disp_buf, x0, y0, x1, y0, color);
+}
+
+void vm_graphic_drawrect(VMINT x, VMINT y, VMINT width, VMINT height, VMINT color) {
+	MREApi::AppGraphic& gr = AppContext::get_executing_app_graphic();
+
+	VMUINT8* disp_buf = 0;
+
+	if (gr.old_layer != -1)
+		disp_buf = vm_graphic_get_layer_buffer(gr.old_layer);
+	else if (gr.layers.size())
+		disp_buf = (VMUINT8*)gr.layers[0].buf;
+
+	vm_graphic_rect(disp_buf, x, y, width, height, color);
+}
+
+void vm_graphic_fillrect(VMINT x, VMINT y, int width, int height, int color) {
+	MREApi::AppGraphic& gr = AppContext::get_executing_app_graphic();
+
+	VMUINT8* disp_buf = 0;
+
+	if (gr.old_layer != -1)
+		disp_buf = vm_graphic_get_layer_buffer(gr.old_layer);
+	else if (gr.layers.size())
+		disp_buf = (VMUINT8*)gr.layers[0].buf;
+
+	vm_graphic_fill_rect(disp_buf, x, y, width, height, color, color);
+}
+
 void vm_dd_initialize_clip_rect(void) {
 	int w = vm_graphic_get_screen_width();
 	int h = vm_graphic_get_screen_height();
