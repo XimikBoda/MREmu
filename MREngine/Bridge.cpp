@@ -199,6 +199,7 @@ namespace Bridge {
 		BIND_FUNC(vm_app_log),
 
 		// Program manager
+		BIND_FUNC(vm_pmng_state),
 		BIND_FUNC(vm_pmng_get_current_handle),
 		BIND_FUNC(vm_reg_msg_proc),
 		BIND_FUNC(vm_post_msg),

@@ -4,7 +4,15 @@
 #include "../Memory.h"
 #include "../AppManagerEvents.h"
 #include "../AppContext.h"
+#include "../App.h"
 #include <vmpromng.h>
+
+VM_PROCESS_STATUS vm_pmng_state(VM_P_HANDLE p_handle) {
+	auto app = AppContext::get_app_by_phandle(p_handle);
+	if (app)
+		return app->foreground ? VM_PMNG_FOREGROUND : VM_PMNG_INACTIVE;
+	return VM_PMNG_UNLOAD;
+}
 
 VM_P_HANDLE vm_pmng_get_current_handle(void) {
 	return AppContext::get_executing_app_phandle();;
