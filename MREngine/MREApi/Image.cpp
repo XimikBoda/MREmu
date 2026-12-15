@@ -277,10 +277,10 @@ VMINT_CANVAS vm_graphic_load_image_cf_FIX(vm_graphic_color_famat cf, VMUINT8* im
 		offset += canvas_frame_property_size + cfp->offset;
 	}
 
-#ifndef ANDROID
+#ifdef DEBUG_WINDOW
 	std::lock_guard lock(AppContext::get_executing_app_graphic().canvases_list_mutex);
 	AppContext::get_executing_app_graphic().canvases_list.push_back({ canvas_buf, sf::Texture() });
-#endif // !ANDROID
+#endif // DEBUG_WINDOW
 
 	return (VMINT_CANVAS)canvas_buf;
 }
@@ -337,10 +337,10 @@ VMINT_CANVAS vm_graphic_load_image_resized_cf_FIX(vm_graphic_color_famat cf, VMU
 		}
 	}
 
-#ifndef ANDROID
+#ifdef DEBUG_WINDOW
 	std::lock_guard lock(AppContext::get_executing_app_graphic().canvases_list_mutex);
 	AppContext::get_executing_app_graphic().canvases_list.push_back({ canvas_buf, sf::Texture() });
-#endif // !ANDROID
+#endif // DEBUG_WINDOW
 
 	return (VMINT_CANVAS)canvas_buf;
 }

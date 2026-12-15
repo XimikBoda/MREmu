@@ -162,7 +162,7 @@ VMINT_CANVAS vm_graphic_create_canvas_FIX(VMINT width, VMINT height) {
 
 VMINT_CANVAS vm_graphic_create_canvas_cf_FIX(vm_graphic_color_famat cf, VMINT width, VMINT height) {
 	int image_size = width * height * color_format_size(cf);
-	void* canvas_buf = vm_malloc(VM_CANVAS_DATA_OFFSET + image_size);
+	void* canvas_buf = vm_calloc(VM_CANVAS_DATA_OFFSET + image_size);
 
 	if (canvas_buf == 0)
 		return 0;
@@ -181,10 +181,10 @@ VMINT_CANVAS vm_graphic_create_canvas_cf_FIX(vm_graphic_color_famat cf, VMINT wi
 
 	cfp->offset = image_size;
 
-#ifndef ANDROID
+#ifdef DEBUG_WINDOW
 	std::lock_guard lock(AppContext::get_executing_app_graphic().canvases_list_mutex);
 	AppContext::get_executing_app_graphic().canvases_list.push_back({ canvas_buf, sf::Texture() });
-#endif // !ANDROID
+#endif // DEBUG_WINDOW
 
 	return (VMINT_CANVAS)canvas_buf;
 }
@@ -196,13 +196,14 @@ void vm_graphic_release_canvas_FIX(VMINT_CANVAS hcanvas) {
 	void* hcanvas_adr = hcanvas;
 	auto& canvases_list = AppContext::get_executing_app_graphic().canvases_list;
 
+#ifdef DEBUG_WINDOW
 	std::lock_guard lock(AppContext::get_executing_app_graphic().canvases_list_mutex);
-
 	for (int i = 0; i < canvases_list.size(); ++i)
 		if (canvases_list[i].first == hcanvas_adr) {
 			canvases_list.erase(canvases_list.begin() + i);
 			break;
 		}
+#endif // DEBUG_WINDOW
 
 	vm_free(hcanvas_adr);
 }
