@@ -103,6 +103,21 @@ void vm_free(void* ptr) {
 	Memory::app_free(ptr);
 }
 
+void* vm_global_malloc(unsigned int size) {
+	auto prt = Memory::shared_malloc(size);
+	if (!prt)
+		spdlog::warn("vm_global_malloc({}) = 0", size);
+	return prt;
+}
+
+void vm_global_free(void* ptr) {
+	Memory::shared_free(ptr); // TODO, need to be careful, posible to free system mem
+}
+
+VMINT vm_global_get_max_alloc_size(void) {
+	return 8 * 1024 * 1024; //TODO
+}
+
 void vm_reg_sysevt_callback(void (*f)(VMINT message, VMINT param)) {
 	MREApi::SystemCallbacks& sc = AppContext::get_executing_app_system_callbacks();
 	sc.sysevt = f;
