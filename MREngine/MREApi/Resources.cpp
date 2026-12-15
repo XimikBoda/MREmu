@@ -208,6 +208,9 @@ VMINT32 vm_res_init_with_language(VMUINT32 language) {
 	uint32_t strings_beg_offset = 4 + 8 * strings_count;
 	uint32_t strings_size = res->size - strings_beg_offset;
 
+	if (!strings_size)
+		return VM_RES_ITEM_NOT_FOUND;
+
 	resources.res2_strings = vm_malloc(strings_size);
 	if (!resources.res2_strings)
 		return VM_RES_OUT_OF_MEM;

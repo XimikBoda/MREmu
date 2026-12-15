@@ -176,8 +176,7 @@ namespace Memory {
 			return 0;
 		}
 
-		size_t reserve = allow_protected ? 0 : protected_size;
-		if (free_memory_size <= reserve || size > free_memory_size - reserve) {
+		if (size > free_memory_size) {
 			stat_fail(stat, static_cast<VMINT>(size));
 			return 0;
 		}
