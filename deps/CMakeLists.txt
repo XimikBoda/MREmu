@@ -81,6 +81,7 @@ add_subdirectory(spdlog)
 add_subdirectory(asio.cmake) 
 
 add_subdirectory(miniz) 
+add_subdirectory(lzma) 
 
 add_subdirectory(mresdk) 
 

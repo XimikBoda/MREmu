@@ -66,8 +66,8 @@ bool MREApi::Tags::is_simple_ads() {
 	return (t == 5);
 }
 
-bool MREApi::Tags::is_zipped() {
-	return read_bool(VM_CE_INFO_RO_RW_ZIP);
+MREApi::Tags::ZipType MREApi::Tags::is_zipped() {
+	return (MREApi::Tags::ZipType)read_uint32(VM_CE_INFO_RO_RW_ZIP);
 }
 
 bool MREApi::Tags::is_tags_ucs2() {
@@ -163,6 +163,9 @@ VMINT vm_get_vm_tag(short* filename, int tag_num, void* buf, int* buf_size) { //
 		sscanf(vpath.stem().string().c_str(), "%d", &adr);
 		return vm_get_vm_tag_from_rom((VMUINT8*)ADDRESS_FROM_EMU(adr), tag_num, buf, buf_size);
 	}
+
+	if (!buf)
+		return GET_TAG_ERROR;
 
 	fs::path path = Path::path_from_emu(filename);
 

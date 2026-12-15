@@ -2,7 +2,8 @@
 #include "Memory.h"
 #include "Bridge.h"
 #include "Path.h"
-#include "miniz.h"
+#include <miniz.h>
+#include <LzmaDec.h>
 #include <fstream>
 #include <sstream>
 #include <vmsys.h>
@@ -27,6 +28,44 @@ typedef struct
 	uint32_t res_size;
 } compress_ads_elf_info;
 
+static void* lzma_alloc(ISzAllocPtr, size_t size) { return malloc(size); }
+static void  lzma_free(ISzAllocPtr, void* addr) { free(addr); }
+static const ISzAlloc g_lzma_alloc = { lzma_alloc, lzma_free };
+
+static int lzma1_uncompress(uint8_t* dest, size_t destLen, const uint8_t* src, size_t srcLen) {
+	constexpr size_t HEADER_SIZE = 5;
+
+	if (srcLen < HEADER_SIZE)
+		return SZ_ERROR_INPUT_EOF;
+
+	SizeT inSize = srcLen - HEADER_SIZE;
+	SizeT outSize = destLen;
+	ELzmaStatus status = LZMA_STATUS_NOT_SPECIFIED;
+
+	SRes res = LzmaDecode(
+		dest, &outSize,
+		src + HEADER_SIZE, &inSize,
+		src, LZMA_PROPS_SIZE,
+		LZMA_FINISH_END, &status, &g_lzma_alloc
+	);
+
+	return res;
+}
+
+static bool vxp_uncompress(uint8_t* dest, size_t destLen, const uint8_t* src, size_t srcLen, MREApi::Tags::ZipType zip_type) {
+	using namespace MREApi;
+
+	if (zip_type == Tags::ZipType::ZLIB) {
+		uLongf dL = destLen;
+		return mz_uncompress(dest, &dL, src, srcLen);
+	}
+	else if (zip_type == Tags::ZipType::LZMA) {
+		return lzma1_uncompress(dest, destLen, src, srcLen);
+	}
+	else
+		return true;
+}
+
 ArmApp::ArmApp(App* app) {
 	init_from(app);
 }
@@ -48,6 +87,11 @@ bool ArmApp::check_format(App* app) {
 		case 0xDA:
 			return true;
 		}
+
+	const uint8_t lzma_head[5] = { 0x5D, 0x00, 0x00, 0x01, 0x00 };
+
+	if (!memcmp(buf.data(), lzma_head, 5))
+		return true;
 
 	return false;
 }
@@ -77,7 +121,7 @@ bool ArmApp::preparation()
 	if (!path_is_local)
 		path = "@:\\"s + std::to_string(offset_mem) + ".rom"s;
 
-	if (!is_zipped)
+	if (is_zipped == MREApi::Tags::ZipType::None)
 	{
 		ELFIO::elfio elf;
 
@@ -196,16 +240,14 @@ bool ArmApp::preparation()
 
 			compress_ads_elf_info* info = (compress_ads_elf_info*)(file_context.data() + tags.tags_offset - 4 - elf_info_size);
 
-			uLongf dL = info->org_ro_size;
-			if (uncompress((unsigned char*)mem_location,
-				&dL, file_context.data() + info->ro_offset, info->ro_size)) {
+			if (vxp_uncompress((unsigned char*)mem_location, info->org_ro_size,
+				file_context.data() + info->ro_offset, info->ro_size, is_zipped)) {
 				spdlog::error("uncompress error");
 				return false;
 			}
 
-			dL = info->org_rw_size;
-			if (uncompress((unsigned char*)mem_location + info->org_ro_size,
-				&dL, file_context.data() + info->rw_offset, info->rw_size)) {
+			if (vxp_uncompress((unsigned char*)mem_location + info->org_ro_size, info->org_rw_size,
+				file_context.data() + info->rw_offset, info->rw_size, is_zipped)) {
 				spdlog::error("uncompress error");
 				return false;
 			}

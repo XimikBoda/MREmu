@@ -8,6 +8,12 @@ namespace MREApi {
 	class Tags
 	{
 	public:
+		enum class ZipType {
+			None,
+			ZLIB,
+			LZMA
+		};
+
 		typedef std::vector<std::pair<int, std::u8string>> mstring;
 
 		std::map<uint32_t, std::vector<uint8_t>> raw_tags;
@@ -19,8 +25,8 @@ namespace MREApi {
 		bool is_ads();
 		bool is_vre_ads();
 		bool is_simple_ads();
-		bool is_zipped();
 		bool is_tags_ucs2();
+		ZipType is_zipped();
 
 		uint32_t get_ram();
 
