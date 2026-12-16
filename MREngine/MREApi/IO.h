@@ -65,7 +65,14 @@ namespace Event {
 		int compStart, compEnd;
 	};
 
+	struct sensor {
+		int type; //TODO
+		float x;
+		float y;
+		float z;
+	};
+
 	struct input {
-		std::variant<keyboard, pen, unicode, andoid_ime> data;
+		std::variant<keyboard, pen, unicode, andoid_ime, sensor> data;
 	};
 }

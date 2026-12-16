@@ -64,6 +64,10 @@ namespace AppContext {
 		return get_executing_app()->sock;
 	}
 
+	MREApi::Sensor& get_executing_app_sensor() {
+		return get_executing_app()->sensor;
+	}
+
 	fs::path get_executing_app_path() {
 		return get_executing_app()->path;
 	}

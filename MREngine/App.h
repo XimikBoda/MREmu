@@ -8,6 +8,7 @@
 #include "MREApi/IO.h"
 #include "MREApi/Sock.h"
 #include "MREApi/Audio.h"
+#include "MREApi/Sensor.h"
 #include <filesystem>
 #include <vector>
 #include "Bridge.h"
@@ -51,6 +52,7 @@ public: // TODO make private
 	MREApi::AppIO io;
 	MREApi::AppSock sock;
 	MREApi::AppAudio audio;
+	MREApi::Sensor sensor;
 
 	bool load(std::ifstream& in);
 	bool load(fs::path path, bool local);

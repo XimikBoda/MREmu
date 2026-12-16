@@ -14,6 +14,7 @@ namespace MREApi {
 	class Timer;
 	class AppIO;
 	class AppAudio;
+	class Sensor;
 }
 
 namespace Event {
@@ -41,12 +42,13 @@ namespace AppContext {
 	int							get_executing_app_phandle();
 	Memory::MemoryManager&		get_executing_app_memory();
 	MREApi::SystemCallbacks&	get_executing_app_system_callbacks();
-	MREApi::Resources&		get_executing_app_resources();
-	MREApi::AppGraphic&		get_executing_app_graphic();
-	MREApi::Timer&			get_executing_app_timer();
-	MREApi::AppIO&			get_executing_app_io();
+	MREApi::Resources&			get_executing_app_resources();
+	MREApi::AppGraphic&			get_executing_app_graphic();
+	MREApi::Timer&				get_executing_app_timer();
+	MREApi::AppIO&				get_executing_app_io();
 	MREApi::AppAudio&			get_executing_app_audio();
 	MREApi::AppSock&			get_executing_app_sock();
+	MREApi::Sensor&				get_executing_app_sensor();
 	std::filesystem::path		get_executing_app_path();
 	bool						is_executing_app_native();
 

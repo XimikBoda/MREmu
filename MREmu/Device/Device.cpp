@@ -35,6 +35,36 @@ void Device::process_events() {
 			AppContext::push_event(Event::input{ Event::unicode{ event.text.unicode } });
 			break;
 #endif
+		case sf::Event::SensorChanged: {
+			float x = event.sensor.x;
+			float y = event.sensor.y;
+			float z = event.sensor.z;
+
+			switch (getScreenRotation()) {
+			default:
+			case 0:
+				break;
+			case 1:
+				x = -event.sensor.y;
+				y = event.sensor.x;
+				break;
+			case 2:
+				x = -event.sensor.x;
+				y = -event.sensor.y;
+				break;
+			case 3: 
+				x = event.sensor.y;
+				y = -event.sensor.x;
+				break;
+			}
+
+			x = -x;
+			y = -y;
+			z = -z;
+
+			AppContext::push_event(Event::input{ Event::sensor{
+				(int)event.sensor.type, x, y, z	} });
+		}	break;
 		}
 	}
 }

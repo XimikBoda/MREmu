@@ -282,6 +282,10 @@ void AppManager::process_event(const Event::input& ev) {
 			if (auto handler = app->io.ime_event)
 				handler(arg.text, arg.selStart, arg.selEnd, arg.compStart, arg.compEnd);
 		}
+		else if constexpr (std::is_same_v<T, Event::sensor>) {
+			if (app->sensor.sensors.size())
+				app->sensor.process_event(arg);
+		}
 			}, ev.data);
 }
 

@@ -532,6 +532,10 @@ namespace Bridge {
 		BIND_FUNC(vm_xml_get_error),
 
 		// Sensor
+		BIND_FUNC(vm_srv_sensor_start_listen),
+		BIND_FUNC(vm_srv_sensor_stop_listen),
+		BIND_FUNC(vm_srv_sensor_enable_mode),
+		BIND_FUNC(vm_srv_sensor_disable_mode),
 		BIND_FUNC(vm_srv_sensor_is_available),
 
 		// Some
