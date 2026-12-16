@@ -18,8 +18,8 @@ import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.RoundedCorner
-import java.io.File
-import java.io.FileOutputStream
+import android.view.Surface
+import android.hardware.display.DisplayManager
 
 class MainActivity : NativeActivity() {
     companion object {
@@ -31,9 +31,20 @@ class MainActivity : NativeActivity() {
         }
     }
 
+    private lateinit var displayManager: DisplayManager
+
+    private val displayListener = object : DisplayManager.DisplayListener {
+        override fun onDisplayAdded(displayId: Int) {}
+        override fun onDisplayRemoved(displayId: Int) {}
+        override fun onDisplayChanged(displayId: Int) {
+            updateNativeRotation()
+        }
+    }
+
     private lateinit var imeController: ImeController
     private external fun notifyPermissionState(granted: Boolean)
     private external fun nativeLoadVxpFile(fd: Int, path: String)
+    private external fun nativeSetScreenRotation(rotation: Int)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -43,6 +54,11 @@ class MainActivity : NativeActivity() {
         checkAndRequestStoragePermission()
         hideSystemUI()
         handleIntent(intent)
+
+        displayManager = getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
+        displayManager.registerDisplayListener(displayListener, null)
+
+        updateNativeRotation()
     }
 
     override fun onNewIntent(intent: Intent?) {
@@ -55,6 +71,11 @@ class MainActivity : NativeActivity() {
         if (hasFocus) {
             hideSystemUI()
         }
+    }
+
+    override fun onDestroy() {
+        displayManager.unregisterDisplayListener(displayListener)
+        super.onDestroy()
     }
 
     private fun checkAndRequestStoragePermission() {
@@ -213,4 +234,15 @@ class MainActivity : NativeActivity() {
     fun setImeText(newText: String, cursorPos: Int) = imeController.setText(newText, cursorPos)
 
     fun setImeVisible(visible: Boolean) = imeController.setVisible(visible)
+
+    private fun updateNativeRotation() {
+        val currentDisplay = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            display
+        } else {
+            @Suppress("DEPRECATION")
+            windowManager.defaultDisplay
+        }
+        val rotation = currentDisplay?.rotation ?: Surface.ROTATION_0
+        nativeSetScreenRotation(rotation)
+    }
 }

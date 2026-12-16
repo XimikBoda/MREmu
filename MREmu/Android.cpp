@@ -10,6 +10,7 @@
 #include <SFML/Graphics.hpp>
 
 static std::atomic<int> storage_permission_state{ 0 };
+extern std::atomic<int> g_screenRotation;
 
 extern "C" JNIEXPORT void JNICALL
 Java_com_ximikboda_mremu_MainActivity_notifyPermissionState(JNIEnv* env, jobject thiz, jboolean granted) {
@@ -63,6 +64,15 @@ Java_com_ximikboda_mremu_ImeController_nativeOnImeTextChanged(
 
     AppContext::push_event(Event::input{ 
         Event::andoid_ime{ text, selStart, selEnd, compStart, compEnd } });
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_ximikboda_mremu_MainActivity_nativeSetScreenRotation(
+        JNIEnv* /*env*/,
+        jobject /*thiz*/,
+        jint rotation
+) {
+    g_screenRotation.store(static_cast<int>(rotation), std::memory_order_relaxed);
 }
 
 #endif

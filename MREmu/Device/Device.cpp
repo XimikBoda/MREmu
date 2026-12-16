@@ -3,6 +3,12 @@
 #include <AppContext.h>
 #include <MREApi/IO.h>
 
+std::atomic<int> g_screenRotation = {0};
+
+static int getScreenRotation() {
+	return g_screenRotation.load(std::memory_order_relaxed);
+}
+
 Device::Device(sf::RenderWindow& win_device) 
 	: win(win_device), keyboard(keyboardControl), menubar(keyboardControl)
 {
