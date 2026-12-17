@@ -335,7 +335,9 @@ VMINT vm_file_get_attributes(const VMWSTR filename) {
 
 void find_packer(fs::path& el, struct vm_fileinfo_t* info) {
 	utf8_to_ucs2(el.filename().u8string(), info->filename, MAX_APP_NAME_LEN);
-	info->size = fs::file_size(Path::path_from_emu(el)); // TODO: Add check for folders
+
+	std::error_code ec;
+	info->size = fs::file_size(Path::path_from_emu(el), ec); // TODO: Add check for folders
 }
 
 VMINT vm_find_first(VMWSTR pathname, struct vm_fileinfo_t* info) {
