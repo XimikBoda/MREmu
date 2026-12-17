@@ -1,4 +1,5 @@
 #include "AppSelector.h"
+#include "MreAppIcon.h"
 #include "../../AppContext.h"
 #include "../../AppManagerEvents.h"
 #include "../GUI/Engine.h"
@@ -90,6 +91,9 @@ namespace NativeApps::Menu::AppSelector {
 				img = vm_graphic_load_image_resized_FIX(img_data, img_size, w, h);
 			}
 		}
+
+		if (!img)
+			img = vm_graphic_load_image_resized_FIX((VMUINT8*)MreAppIcon_20x20, MreAppIcon_20x20_len, w, h);
 
 		if (img) {
 			std::vector<uint8_t> img_vec(VM_CANVAS_DATA_OFFSET + w * h * 2);
