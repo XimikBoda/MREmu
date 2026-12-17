@@ -29,7 +29,7 @@ namespace NativeApps::Menu::AppSelector {
 		const int text_x = 34, text_y = 8;
 		const int image_x = 1, image_y = 1;
 
-		AppItem(std::u16string name, std::u16string path, VMINT_CANVAS img) : text(name), image(img, image_size, image_size) {
+		AppItem(std::u16string name, std::u16string path, std::vector<uint8_t> img) : text(name), image(img, image_size, image_size) {
 			this->path = path;
 			h = 32;
 		}
@@ -58,7 +58,7 @@ namespace NativeApps::Menu::AppSelector {
 		}
 	};
 
-	VMINT_CANVAS load_vxp_logo(std::u16string path, int w, int h) {
+	std::vector<uint8_t> load_vxp_logo(std::u16string path, int w, int h) {
 		VMINT_CANVAS img = 0;
 
 		int f = vm_file_open((VMWSTR)path.c_str(), MODE_READ, 1);
@@ -74,17 +74,31 @@ namespace NativeApps::Menu::AppSelector {
 			std::string_view data_view(reinterpret_cast<const char*>(data.data()), data.size());
 			size_t pos = data_view.find("VREAPPLOGO09BVRE");
 
+			if (pos == std::string_view::npos)
+				pos = data_view.find("VREAPPLOGO09AVRE");
+
+			if (pos == std::string_view::npos)
+				pos = data_view.find("VREAPPLOGO");
+
 			if (pos != std::string_view::npos) {
 				int img_size = *(int*)(data.data() + pos + 16 + 3);
 				VMUINT8* img_data = (data.data() + pos + 16 + 3 + 4);
-				if (data_view.substr(pos + 16, 3) == "PNG")
+
+				if (data_view.substr(pos + 16, 3) == "PNG" || data_view.substr(pos + 16 + 16, 3) == "PNG")
 					img_data += 8;
 
 				img = vm_graphic_load_image_resized_FIX(img_data, img_size, w, h);
 			}
 		}
 
-		return img;
+		if (img) {
+			std::vector<uint8_t> img_vec(VM_CANVAS_DATA_OFFSET + w * h * 2);
+			memcpy(img_vec.data(), img, img_vec.size());
+			vm_graphic_release_canvas_FIX(img);
+			return img_vec;
+		}
+
+		return {};
 	}
 
 	void entry() {

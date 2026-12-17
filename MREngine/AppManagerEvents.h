@@ -19,6 +19,7 @@ namespace Event {
 	struct native_app {
 		void (*entry)() = 0;
 		std::u8string name = u8"Native";
+		int mem = 512 * 1024;
 	};
 
 	struct launch {
