@@ -200,6 +200,13 @@ std::vector<frame_t> load_image(const uint8_t* data, size_t size) {
 	int image_size = im.getSize().x * im.getSize().y;
 	ColorRGBA* rgb_buf = (ColorRGBA*)im.getPixelsPtr();
 
+	for (int i = 0; i < im.getSize().x * im.getSize().y; ++i)
+		if (rgb_buf[i].a == 0) {
+			frame.has_transparency = 1;
+			frame.transparent_color = { 0, 0, 0, 0 };
+			break;
+		}
+
 	frame.buf = std::vector<ColorRGBA>(rgb_buf, rgb_buf + image_size);
 
 	return {frame};
@@ -262,7 +269,7 @@ VMINT_CANVAS vm_graphic_load_image_cf_FIX(vm_graphic_color_famat cf, VMUINT8* im
 			cfp->width = frame.img_w, cfp->height = frame.img_h;
 
 			for (int j = 0; j < cfp->width * cfp->height; ++j)
-				write_func(image_buf, j, -1, frame.buf[j]);
+				write_func(image_buf, j, cfp->trans_color, frame.buf[j]);
 		}
 		else {
 			cfp->left = frame.x, cfp->top = frame.y;
@@ -270,7 +277,7 @@ VMINT_CANVAS vm_graphic_load_image_cf_FIX(vm_graphic_color_famat cf, VMUINT8* im
 
 			for (int iy = 0; iy < cfp->height; ++iy)
 				for (int ix = 0; ix < cfp->width; ++ix)
-					write_func(image_buf, ix + iy * cfp->width, -1, frame.buf[frame.x + ix + (frame.y + iy) * frame.img_w]);
+					write_func(image_buf, ix + iy * cfp->width, cfp->trans_color, frame.buf[frame.x + ix + (frame.y + iy) * frame.img_w]);
 		}
 
 		cfp->offset = cfp->width * cfp->height * bytes_for_pixel;
@@ -333,7 +340,7 @@ VMINT_CANVAS vm_graphic_load_image_resized_cf_FIX(vm_graphic_color_famat cf, VMU
 		for (int x = 0; x < width; ++x) {
 			int nx = x * im_width / width;
 
-			write_func(image_buf, x + y * width, -1, rgb_buf[nx + ny * im_width]);
+			write_func(image_buf, x + y * width, cfp->trans_color, rgb_buf[nx + ny * im_width]);
 		}
 	}
 

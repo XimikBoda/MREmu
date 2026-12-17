@@ -104,8 +104,8 @@ void MREApi::AppGraphic::imgui_canvases() {
 
 			const char* format = cs->color_format < VM_GRAPHIC_COLOR_FORMAT_END ? formats[cs->color_format] : "Error";
 
-			ImGui::Text("Id: %d, x: %d, y: %d, w: %d, h: %d, tr: %d, f: %s",
-				i, cfp->left, cfp->top, cfp->width, cfp->height, cfp->trans_color, format);
+			ImGui::Text("Id: %d, x: %d, y: %d, w: %d, h: %d, tr: %d, fl: %d, f: %s",
+				i, cfp->left, cfp->top, cfp->width, cfp->height, cfp->trans_color, cfp->flag, format);
 			ImGui::Image(el.second);
 		}
 	}
