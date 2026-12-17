@@ -13,6 +13,7 @@
 #include <vmio.h>
 #include <vmpromng.h>
 #include <memory>
+#include <cstring>
 
 namespace NativeApps::Menu::AppSelector {
 	std::shared_ptr<GUI::Engine> engine;
