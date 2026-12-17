@@ -2,6 +2,7 @@
 #include <Graphic.h>
 #include <AppContext.h>
 #include <MREApi/IO.h>
+#include <atomic>
 
 std::atomic<int> g_screenRotation = {0};
 
