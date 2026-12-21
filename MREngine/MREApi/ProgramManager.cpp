@@ -8,7 +8,8 @@
 #include <vmpromng.h>
 
 VM_PROCESS_STATUS vm_pmng_state(VM_P_HANDLE p_handle) {
-	auto app = AppContext::get_app_by_phandle(p_handle);
+	auto app = p_handle == VM_PMNG_CUR_HANDLE ? AppContext::get_executing_app()
+		: AppContext::get_app_by_phandle(p_handle);
 	if (app)
 		return app->foreground ? VM_PMNG_FOREGROUND : VM_PMNG_INACTIVE;
 	return VM_PMNG_UNLOAD;

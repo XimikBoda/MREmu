@@ -227,7 +227,10 @@ void AppManager::process_event(const Event::launch& ev) {
 
 	fix_file_handle(app.get()); // file handle 0 fix
 
-	int app_phandle = ++phandle_counter;
+	int app_phandle = phandle_counter++;
+
+	if (phandle_counter == VM_PMNG_CUR_HANDLE)
+		phandle_counter++;
 
 	app->phandle = app_phandle;
 	apps[app_phandle] = app;
