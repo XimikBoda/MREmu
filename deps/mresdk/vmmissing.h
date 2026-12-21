@@ -19,6 +19,13 @@ VMWSTR vm_ucs2_string(VMSTR s);
 VMINT vm_get_sysconf(char* data); // IDK what is this
 VMINT vm_set_sysconf(char* data);
 
+
+#define VM_APP_STATE_SIZE (8000)
+
+// State
+VMINT vm_get_app_state_list(char* data); // IDK what is this
+VMINT vm_set_app_state_list(char* data);
+
 #ifdef __cplusplus
 }
 #endif

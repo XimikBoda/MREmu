@@ -6,13 +6,12 @@
 #include "../AppContext.h"
 #include <vmsys.h>
 #include <vmtel.h>
+#include <vmio.h>
 #include <vmmissing.h>
 #include <string>
 #include <cstring>
 #include <filesystem>
 #include <SFML/System/Clock.hpp>
-
-#include <cstring>
 
 namespace fs = std::filesystem;
 
@@ -185,4 +184,36 @@ VMINT vm_get_sysconf(char* data) {
 
 VMINT vm_set_sysconf(char* data) {
 	return 1;
+}
+
+VMINT vm_get_app_state_list(char* data) {
+	if (!data)
+		return 0;
+
+	int f = vm_file_open((VMWSTR)u"d:\\app_state.dat", MODE_READ, 1);
+	if (f < 0) {
+		memset(data, 0, VM_APP_STATE_SIZE);
+		return 1;
+	}
+
+	VMUINT nread = 0;
+	vm_file_read(f, data, VM_APP_STATE_SIZE, &nread);
+	vm_file_close(f);
+
+	return nread == VM_APP_STATE_SIZE;
+}
+
+VMINT vm_set_app_state_list(char* data) {
+	if (!data)
+		return 0;
+
+	int f = vm_file_open((VMWSTR)u"d:\\app_state.dat", MODE_CREATE_ALWAYS_WRITE, 1);
+	if (f < 0) 
+		return 0;
+
+	VMUINT nwrite = 0;
+	vm_file_write(f, data, VM_APP_STATE_SIZE, &nwrite);
+	vm_file_close(f);
+
+	return nwrite == VM_APP_STATE_SIZE;
 }
