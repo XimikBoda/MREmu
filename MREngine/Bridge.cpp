@@ -363,6 +363,12 @@ namespace Bridge {
 		BIND_FUNC(vm_dd_get_img_property),
 		BIND_FUNC(vm_dd_get_frame_number),
 		BIND_FUNC(vm_dd_clean),
+		BIND_FUNC(vm_dd_active_layer),
+		BIND_FUNC(vm_graph_drawtext),
+		BIND_FUNC(vm_graph_release_surface),
+		BIND_FUNC(vm_graph_create_custom_buf),
+		BIND_FUNC(vm_graph_delete_custom_buf),
+		BIND_FUNC(vm_graph_move),
 
 		// Textout
 		BIND_FUNC(vm_graphic_get_character_height),
