@@ -144,8 +144,10 @@ VMWSTR vm_ucs2_string(VMSTR s) {
 }
 
 std::u8string ucs2_to_utf8(VMWSTR src) {
+	if (!src) return u8"";
+
 	iconv_t ch = iconv_open("UTF-8//IGNORE", "UCS-2LE");
-	if (ch == (iconv_t)-1 || !src) return u8"";
+	if (ch == (iconv_t)-1) return u8"";
 
 	size_t len = vm_wstrlen(src);
 	size_t in_size = len * 2;
@@ -160,8 +162,10 @@ std::u8string ucs2_to_utf8(VMWSTR src) {
 }
 
 std::u8string ucs2_to_utf8(std::u16string src) {
+	if (src.empty()) return u8"";
+
 	iconv_t ch = iconv_open("UTF-8//IGNORE", "UCS-2LE");
-	if (ch == (iconv_t)-1 || src.empty()) return u8"";
+	if (ch == (iconv_t)-1) return u8"";
 
 	size_t in_size = src.size() * 2;
 	size_t buf_size = src.size() * 3;
@@ -185,8 +189,10 @@ void utf8_to_ucs2(std::u8string src, VMWSTR dest, int size) {
 }
 
 std::u8string gb2312_to_utf8(std::string src) {
+	if (src.empty()) return u8"";
+
 	iconv_t ch = iconv_open("UTF-8//IGNORE", "GB2312");
-	if (!src.size() || ch == (iconv_t)-1) return u8"";
+	if (ch == (iconv_t)-1) return u8"";
 
 	size_t in_size = src.size();
 	size_t buf_size = in_size * 3;
@@ -200,8 +206,10 @@ std::u8string gb2312_to_utf8(std::string src) {
 }
 
 std::u16string utf8_to_utf16(std::u8string src) {
+	if (src.empty()) return u"";
+
 	iconv_t ch = iconv_open("UCS-2LE//IGNORE", "UTF-8");
-	if (ch == (iconv_t)-1 || src.empty()) return u"";
+	if (ch == (iconv_t)-1) return u"";
 
 	size_t in_size = src.size();
 	size_t chars_count = in_size;
@@ -217,8 +225,10 @@ std::u16string utf8_to_utf16(std::u8string src) {
 }
 
 std::string utf8_to_ascii(std::u8string src) {
+	if (src.empty()) return "";
+
 	iconv_t ch = iconv_open("ASCII//TRANSLIT", "UTF-8");
-	if (ch == (iconv_t)-1 || src.empty()) return "";
+	if (ch == (iconv_t)-1) return "";
 
 	size_t in_size = src.size();
 	size_t buf_size = in_size;
