@@ -15,8 +15,8 @@ namespace MREApi {
 		sf::Time pause_point;
 	};
 	class Timer {
-		ItemsMng<timer_el> gui_timers;
-		ItemsMng<timer_el> timers;
+		ItemsMng<timer_el, true> gui_timers;
+		ItemsMng<timer_el, true> timers;
 
 		bool active = true;
 	public:

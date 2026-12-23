@@ -25,15 +25,6 @@ AppManager* AppManager::getPtr() {
 	return ptr;
 }
 
-void AppManager::fix_file_handle(App* app) { // some apps (for exaple by "Mtone Wireless") check that handle > 0, but it can be 0
-#ifdef _WIN32
-	auto f = fopen("NUL", "rb");
-#else
-	auto f = fopen("/dev/null", "rb");
-#endif
-	app->io.files.push(f);
-}
-
 void AppManager::run_sys_event(App* app, int event, int param) { // TODO
 	if (!app)
 		return;
@@ -224,8 +215,6 @@ void AppManager::process_event(const Event::launch& ev) {
 			NativeApps::Screen::AppLoading::start(app->tags.get_app_name(), app->tags.is_vre_ads());
 
 	}
-
-	fix_file_handle(app.get()); // file handle 0 fix
 
 	int app_phandle = phandle_counter++;
 

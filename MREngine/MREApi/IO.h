@@ -29,7 +29,7 @@ namespace MREApi {
 
 	class AppIO{
 	public:
-		ItemsMng<FILE*> files;
+		ItemsMng<FILE*, true> files;
 
 		ItemsMng<find_el> find;
 		ItemsMng<find_el> find_ext;

@@ -18,7 +18,7 @@ void MREApi::Timer::set_active(bool active)
 
 	auto cur = global_clock.getElapsedTime();
 
-	for (int i = 0; i < gui_timers.size(); ++i)
+	for (int i = 1; i <= gui_timers.size(); ++i)
 		if (gui_timers.is_active(i)) {
 			auto& t = gui_timers[i];
 
@@ -36,7 +36,7 @@ sf::Time MREApi::Timer::get_time_for_nearest()
 	sf::Time nearst = sf::milliseconds(INT32_MAX);
 
 	if(active)
-		for (int i = 0; i < gui_timers.size(); ++i)
+		for (int i = 1; i <= gui_timers.size(); ++i)
 			if (gui_timers.is_active(i)) {
 				auto& t = gui_timers[i];
 				
@@ -47,7 +47,7 @@ sf::Time MREApi::Timer::get_time_for_nearest()
 					nearst = time_to_next;
 			}
 
-	for (int i = 0; i < timers.size(); ++i)
+	for (int i = 1; i <= timers.size(); ++i)
 		if (timers.is_active(i)) {
 			auto& t = timers[i];
 
@@ -66,21 +66,21 @@ void MREApi::Timer::update(App* cur_app)
 	auto cur = global_clock.getElapsedTime();
 
 	if (active)
-		for (int i = 0; i < gui_timers.size(); ++i)
+		for (int i = 1; i <= gui_timers.size(); ++i)
 			if (gui_timers.is_active(i)) {
 				auto& t = gui_timers[i];
 				if (t.last_point + t.interval <= cur) {
 					t.last_point = cur;
-					cur_app->run(t.adr, i + 1);
+					cur_app->run(t.adr, i);
 				}
 			}
 
-	for (int i = 0; i < timers.size(); ++i)
+	for (int i = 1; i <= timers.size(); ++i)
 		if (timers.is_active(i)) {
 			auto& t = timers[i];
 			if (t.last_point + t.interval <= cur) {
 				t.last_point = cur;
-				cur_app->run(t.adr, i + 1);
+				cur_app->run(t.adr, i);
 			}
 		}
 }
@@ -90,7 +90,7 @@ int MREApi::Timer::create(uint32_t time, VM_TIMERPROC_T adr, bool gui)
 	auto& tim = gui ? gui_timers : timers;
 	auto cur = global_clock.getElapsedTime();
 	int i = tim.push({ adr, sf::milliseconds(time), cur, cur });
-	return i + 1;
+	return i;
 }
 
 int MREApi::Timer::destroy(int id, bool gui)

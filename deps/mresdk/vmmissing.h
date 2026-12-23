@@ -16,13 +16,15 @@ VMINT vm_get_res_header();
 VMWSTR vm_ucs2_string(VMSTR s);
 
 // Sys
+#define VM_SYSCONF_SIZE (128)
+
 VMINT vm_get_sysconf(char* data); // IDK what is this
 VMINT vm_set_sysconf(char* data);
 
 
+// State
 #define VM_APP_STATE_SIZE (8000)
 
-// State
 VMINT vm_get_app_state_list(char* data); // IDK what is this
 VMINT vm_set_app_state_list(char* data);
 

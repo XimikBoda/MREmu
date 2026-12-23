@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <cstdlib>
 
-template<class T>
+template<class T, bool start_from_one = false>
 class ItemsMng {
 	struct ItemsMng_el {
 		T el;
@@ -20,20 +20,30 @@ public:
 				return i;
 			}
 		vec.push_back({ el, true });
-		return vec.size() - 1;
+		return vec.size() - 1 + (start_from_one ? 1 : 0);
 	}
 	bool is_active(size_t i) {
-		if (i < 0 || i >= vec.size())
+		if (start_from_one)
+			--i;
+
+		if (i >= vec.size())
 			return false;
 
 		return vec[i].active;
 	}
 	T& operator[](size_t i) {
-		if (i < 0 || i >= vec.size())
+		if (start_from_one)
+			--i;
+
+		if (i >= vec.size())
 			abort();
+
 		return vec[i].el;
 	}
 	void remove(size_t i) {
+		if (start_from_one)
+			--i;
+
 		if (!is_active(i))
 			return;
 
