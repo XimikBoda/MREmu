@@ -95,8 +95,6 @@ int MREApi::Timer::create(uint32_t time, VM_TIMERPROC_T adr, bool gui)
 
 int MREApi::Timer::destroy(int id, bool gui)
 {
-	--id;
-
 	auto& tim = gui ? gui_timers : timers;
 
 	if (!tim.is_active(id))

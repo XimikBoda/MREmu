@@ -41,11 +41,11 @@ public:
 		return vec[i].el;
 	}
 	void remove(size_t i) {
-		if (start_from_one)
-			--i;
-
 		if (!is_active(i))
 			return;
+
+		if (start_from_one)
+			--i;
 
 		vec[i].active = false;
 		while (vec.size() && !vec[vec.size() - 1].active)
