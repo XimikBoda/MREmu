@@ -49,6 +49,10 @@ protected:
 public:
 	int res_hd = -1;
 	
+	void push_event(VMUINT event, int ret, int conn_id = -1);
+
+	int push_spp(std::shared_ptr<class IBluetoothSpp> spp);
+
 	virtual int open(VMUINT evt_mask, void (*callback)(VMUINT evt, void* param, void* user_data), void* user_data);
 	
 	virtual int close();

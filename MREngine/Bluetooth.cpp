@@ -1,6 +1,7 @@
 #include <Bluetooth.h>
 #include <AppContext.h>
 #include <App.h>
+#include <MreApi/Bluetooth.h>
 
 namespace Bluetooth {
 	bool inited = false;
@@ -72,6 +73,22 @@ std::shared_ptr<IBluetoothSppService> IBluetooth::get_spp_service() {
 }
 
 // IBluetoothSppService
+
+void IBluetoothSppService::push_event(VMUINT event, int ret, int conn_id) {
+	if (event & evt_mask)
+		AppContext::push_event(Event::bt_ev{ Event::btspp_ev{phandle, event, callback, user_data, res_hd, ret, conn_id} });
+}
+
+int IBluetoothSppService::push_spp(std::shared_ptr<class IBluetoothSpp> spp) {
+	App* app = AppContext::get_app_by_phandle(phandle);
+
+	if (!app)
+		return -1;
+
+	int h = app->bt.btspps.push(spp);
+	spp->conn_id = h;
+	return h;
+}
 
 int IBluetoothSppService::open(VMUINT evt_mask, void (*callback)(VMUINT evt, void* param, void* user_data), void* user_data) {
 	this->evt_mask = evt_mask;

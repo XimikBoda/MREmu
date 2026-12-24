@@ -6,13 +6,14 @@ class App;
 class AppManager;
 
 namespace MREApi {
-	class AppSock;
 	class SystemCallbacks;
 	class Resources;
 	class Tags;
 	class AppGraphic;
 	class Timer;
 	class AppIO;
+	class AppBT;
+	class AppSock;
 	class AppAudio;
 	class Sensor;
 }
@@ -24,6 +25,7 @@ namespace Event {
 	struct system;
 	struct file_selector;
 	struct text_input;
+	struct bt_ev;
 }
 
 namespace Memory {
@@ -46,6 +48,7 @@ namespace AppContext {
 	MREApi::AppGraphic&			get_executing_app_graphic();
 	MREApi::Timer&				get_executing_app_timer();
 	MREApi::AppIO&				get_executing_app_io();
+	MREApi::AppBT&				get_executing_app_bt();
 	MREApi::AppAudio&			get_executing_app_audio();
 	MREApi::AppSock&			get_executing_app_sock();
 	MREApi::Sensor&				get_executing_app_sensor();
@@ -63,6 +66,7 @@ namespace AppContext {
 	void push_event(const Event::system& ev);
 	void push_event(const Event::file_selector& ev);
 	void push_event(const Event::text_input& ev);
+	void push_event(const Event::bt_ev& ev);
 
 	void flush_screen();
 };

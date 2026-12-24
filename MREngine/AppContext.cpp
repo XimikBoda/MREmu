@@ -56,6 +56,10 @@ namespace AppContext {
 		return get_executing_app()->io;
 	}
 
+	MREApi::AppBT& get_executing_app_bt() {
+		return get_executing_app()->bt;
+	}
+
 	MREApi::AppAudio& get_executing_app_audio() {
 		return get_executing_app()->audio;
 	}
@@ -112,6 +116,10 @@ namespace AppContext {
 	}
 
 	void push_event(const Event::text_input& ev) {
+		get_app_manager()->push_event(ev);
+	}
+
+	void push_event(const Event::bt_ev& ev) {
 		get_app_manager()->push_event(ev);
 	}
 

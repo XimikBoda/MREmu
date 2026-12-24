@@ -19,6 +19,7 @@ class AppManager {
 	Queue<Event::input> input_events_queue;
 	Queue<Event::system> system_events_queue;
 	Queue<Event::network> network_events_queue;
+	Queue<Event::bt_ev> bluetooth_events_queue;
 	
 	std::mutex events_mutex;
 	std::condition_variable events_cv;
@@ -27,6 +28,7 @@ class AppManager {
 	void process_event(const Event::system& ev);
 	void process_event(const Event::input& ev);
 	void process_event(const Event::network& ev);
+	void process_event(const Event::bt_ev& ev);
 	void process_event(const Event::file_selector& ev);
 	void process_event(const Event::text_input& ev);
 
@@ -69,6 +71,7 @@ public:
 	void push_event(const Event::system& ev);
 	void push_event(const Event::input& ev);
 	void push_event(const Event::network& ev);
+	void push_event(const Event::bt_ev& ev);
 	void push_event(const Event::file_selector& ev);
 	void push_event(const Event::text_input& ev);
 

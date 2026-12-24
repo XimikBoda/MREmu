@@ -31,6 +31,8 @@
 #include <vmtel.h>
 #include <vmxml.h>
 #include <vmsock_fix.h>
+#include <vmbtcm.h>
+#include <vmbtspp.h>
 #include <vmmissing.h>
 
 namespace Cpu {
@@ -545,6 +547,36 @@ namespace Bridge {
 		BIND_FUNC(vm_srv_sensor_enable_mode),
 		BIND_FUNC(vm_srv_sensor_disable_mode),
 		BIND_FUNC(vm_srv_sensor_is_available),
+
+		// Bluetooth
+		BIND_FUNC(vm_btcm_init),
+		BIND_FUNC(vm_btcm_exit),
+		BIND_FUNC(vm_btcm_get_power_status),
+		BIND_FUNC(vm_btcm_switch_on),
+		BIND_FUNC(vm_btcm_switch_off),
+		BIND_FUNC(vm_btcm_srv_set_visibility),
+		BIND_FUNC(vm_btcm_srv_get_visibility),
+		BIND_FUNC(vm_btcm_search),
+		BIND_FUNC(vm_btcm_search_abort),
+		BIND_FUNC(vm_btcm_set_host_name),
+		BIND_FUNC(vm_btcm_get_host_dev_info),
+		BIND_FUNC(vm_btcm_get_dev_num),
+		BIND_FUNC(vm_btcm_get_dev_info_by_index),
+
+		BIND_FUNC(vm_btspp_get_min_buf_size),
+		BIND_FUNC(vm_btspp_open),
+		BIND_FUNC(vm_btspp_close),
+		BIND_FUNC(vm_btspp_set_security_level),
+		BIND_FUNC(vm_btspp_set_service_name),
+		BIND_FUNC(vm_btspp_bind),
+		BIND_FUNC(vm_btspp_connect),
+		BIND_FUNC(vm_btspp_connect_ex),
+		BIND_FUNC(vm_btspp_disconnect),
+		BIND_FUNC(vm_btspp_write),
+		BIND_FUNC(vm_btspp_read),
+		BIND_FUNC(vm_btspp_get_dev_addr),
+		BIND_FUNC(vm_btspp_accept),
+		BIND_FUNC(vm_btspp_reject),
 
 		// Some
 		BIND_FUNC(srand),

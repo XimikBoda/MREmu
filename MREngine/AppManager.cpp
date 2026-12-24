@@ -148,6 +148,11 @@ void AppManager::push_event(const Event::network& ev) {
 	events_cv.notify_one();
 }
 
+void AppManager::push_event(const Event::bt_ev& ev) {
+	bluetooth_events_queue.push(events_mutex, ev);
+	events_cv.notify_one();
+}
+
 void AppManager::push_event(const Event::file_selector& ev) {
 	int last_executing_app = executing_app;
 	process_event(ev);
@@ -302,6 +307,21 @@ void AppManager::process_event(const Event::network& ev) {
 			}, ev.data);
 }
 
+void AppManager::process_event(const Event::bt_ev& ev) {
+	std::visit([this](auto&& arg) {
+		using T = std::decay_t<decltype(arg)>;
+
+		if constexpr (std::is_same_v<T, Event::btspp_ev>) {
+			App* app = set_executing_app_by_phandle(arg.phandle);
+
+			app->bt.proccess_spp_event(arg);
+		}
+		else if constexpr (std::is_same_v<T, Event::btcm_ev>) {
+			//;
+		}
+		}, ev.data);
+}
+
 void AppManager::process_event(const Event::file_selector& ev) {
 	App* app = set_executing_app_by_phandle(ev.phandle);
 
@@ -359,7 +379,8 @@ bool AppManager::is_all_events_empty() {
 	return launch_events_queue.empty()
 		&& input_events_queue.empty()
 		&& system_events_queue.empty()
-		&& network_events_queue.empty();
+		&& network_events_queue.empty()
+		&& bluetooth_events_queue.empty();
 }
 
 template<typename T, typename F>
@@ -394,6 +415,7 @@ void AppManager::loop() {
 		run_queue(system_events_queue, lock, [this](Event::system data) { process_event(data); });
 		run_queue(network_events_queue, lock, [this](Event::network data) { process_event(data); });
 		run_queue(input_events_queue, lock, [this](Event::input data) { process_event(data); });
+		run_queue(bluetooth_events_queue, lock, [this](Event::bt_ev data) { process_event(data); });
 		
 		lock.unlock();
 

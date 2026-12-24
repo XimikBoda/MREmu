@@ -9,6 +9,7 @@
 #include "MREApi/Sock.h"
 #include "MREApi/Audio.h"
 #include "MREApi/Sensor.h"
+#include "MREApi/Bluetooth.h"
 #include <filesystem>
 #include <vector>
 #include "Bridge.h"
@@ -50,6 +51,7 @@ public: // TODO make private
 	MREApi::AppGraphic graphic;
 	MREApi::Timer timer;
 	MREApi::AppIO io;
+	MREApi::AppBT bt;
 	MREApi::AppSock sock;
 	MREApi::AppAudio audio;
 	MREApi::Sensor sensor;
