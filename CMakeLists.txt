@@ -54,6 +54,8 @@ endif()
 
 option(BUILD_TESTS "Build unit tests" OFF)
 
+option(HOST_BT "Use host system bluetooth in mre" OFF)
+
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/bin)
 
 # Enable optimizations by default

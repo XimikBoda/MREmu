@@ -16,6 +16,9 @@
 #include "Icon.h"
 #include "GDB.h"
 
+#include <Bluetooth.h>
+#include "Bluetooth/BluetoothWindows.h"
+
 #include "Device/Device.h"
 
 #include "version.h"
@@ -144,6 +147,12 @@ int main(int argc, char** argv) {
 	Path::init_directories();
 
 	MREngine mrengine;
+
+#ifdef HOST_BT
+#ifdef WIN32
+	Bluetooth::set(std::make_shared<BluetoothWindows>());
+#endif
+#endif
 
 #ifdef BUILTIN_GDB
 	if (GDB::gdb_mode)

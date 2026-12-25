@@ -76,24 +76,22 @@ namespace Event {
 	};
 
 	struct btcm_ev {
-		int res_hd;
-		void* user_data;
 		std::variant<btcm_activate, btcm_deactivate,
 			btcm_inquiry_indication, btcm_inquiry_complete,
 			btcm_set_visibility, btcm_set_name> data;
 	};
 
 	struct btspp_ev {
-		int phandle;
 		uint32_t event;
 		void (*callback)(VMUINT evt, void* param, void* user_data);
 		void* user_data;
 		VMINT res_hd;
 		VMINT ret;
-		VMINT conn_id;
+		std::variant<VMINT, std::shared_ptr<IBluetoothSpp>> conn;
 	};
 
 	struct bt_ev {
+		int phandle;
 		std::variant<btcm_ev, btspp_ev> data;
 	};
 }
@@ -113,5 +111,6 @@ namespace MREApi {
 		ItemsMng<std::shared_ptr<IBluetoothSpp>, true> btspps;
 
 		void proccess_spp_event(Event::btspp_ev ev);
+		void proccess_cm_event(Event::btcm_ev ev);
 	};
 };

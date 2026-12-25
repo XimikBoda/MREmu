@@ -308,18 +308,18 @@ void AppManager::process_event(const Event::network& ev) {
 }
 
 void AppManager::process_event(const Event::bt_ev& ev) {
-	std::visit([this](auto&& arg) {
-		using T = std::decay_t<decltype(arg)>;
+	App* app = set_executing_app_by_phandle(ev.phandle);
+	if (app)
+		std::visit([this, app](auto&& arg) {
+			using T = std::decay_t<decltype(arg)>;
 
-		if constexpr (std::is_same_v<T, Event::btspp_ev>) {
-			App* app = set_executing_app_by_phandle(arg.phandle);
-
-			app->bt.proccess_spp_event(arg);
-		}
-		else if constexpr (std::is_same_v<T, Event::btcm_ev>) {
-			//;
-		}
-		}, ev.data);
+			if constexpr (std::is_same_v<T, Event::btspp_ev>) {
+				app->bt.proccess_spp_event(arg);
+			}
+			else if constexpr (std::is_same_v<T, Event::btcm_ev>) {
+				app->bt.proccess_cm_event(arg);
+			}
+			}, ev.data);
 }
 
 void AppManager::process_event(const Event::file_selector& ev) {

@@ -1,6 +1,5 @@
 #include <Bluetooth.h>
 #include <AppContext.h>
-#include <App.h>
 #include <MreApi/Bluetooth.h>
 
 namespace Bluetooth {
@@ -75,19 +74,11 @@ std::shared_ptr<IBluetoothSppService> IBluetooth::get_spp_service() {
 // IBluetoothSppService
 
 void IBluetoothSppService::push_event(VMUINT event, int ret, int conn_id) {
-	if (event & evt_mask)
-		AppContext::push_event(Event::bt_ev{ Event::btspp_ev{phandle, event, callback, user_data, res_hd, ret, conn_id} });
+	AppContext::push_event(Event::bt_ev{ phandle, Event::btspp_ev{event, callback, user_data, res_hd, ret, conn_id} });
 }
 
-int IBluetoothSppService::push_spp(std::shared_ptr<class IBluetoothSpp> spp) {
-	App* app = AppContext::get_app_by_phandle(phandle);
-
-	if (!app)
-		return -1;
-
-	int h = app->bt.btspps.push(spp);
-	spp->conn_id = h;
-	return h;
+void IBluetoothSppService::push_event(VMUINT event, int ret, std::shared_ptr<IBluetoothSpp> conn) {
+	AppContext::push_event(Event::bt_ev{ phandle, Event::btspp_ev{event, callback, user_data, res_hd, ret, conn} });
 }
 
 int IBluetoothSppService::open(VMUINT evt_mask, void (*callback)(VMUINT evt, void* param, void* user_data), void* user_data) {
@@ -142,6 +133,11 @@ int IBluetoothSppService::connect_ex(
 
 // IBluetoothSpp
 
+void IBluetoothSpp::push_event(VMUINT event, int ret) {
+	if (!serv.expired())
+		serv.lock()->push_event(event, ret, conn_id);
+}
+
 IBluetoothSpp::IBluetoothSpp(std::weak_ptr<IBluetoothSppService> serv) {
 	this->serv = this->serv;
 }
@@ -159,6 +155,10 @@ int IBluetoothSpp::read(void* buf, uint32_t size) {
 }
 
 int IBluetoothSpp::get_dev_addr(vm_srv_bt_cm_bt_addr* bt_addr) {
+	return -1;
+}
+
+int IBluetoothSpp::on_connect_ev() {
 	return -1;
 }
 

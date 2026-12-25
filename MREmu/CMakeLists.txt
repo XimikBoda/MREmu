@@ -1,6 +1,8 @@
 ﻿set(SOURCES 
 						"MREmu.cpp" "MREmu.h" "Icon.h"
 						"Android.cpp" "Android.h"
+						"Bluetooth/BluetoothWindows.cpp" "Bluetooth/BluetoothWindows.h"
+						"Bluetooth/BluetoothSppSock.cpp" "Bluetooth/BluetoothSppSock.h"
 )
 
 if (ANDROID)
@@ -26,7 +28,7 @@ if(DEBUG_WINDOW)
     target_compile_definitions(MREmu PRIVATE DEBUG_WINDOW)
 endif()
 
-if (ANDROID)
+if(ANDROID)
 	target_link_libraries(MREmu android -Wl,--whole-archive sfml-main -Wl,--no-whole-archive)
 
 	add_library(AL SHARED IMPORTED) 
@@ -53,6 +55,14 @@ if(WIN32)
     if(MSVC)
         target_sources(MREmu PRIVATE "${GENERATED_DIR}/app.manifest")
     endif()
+endif()
+
+if(HOST_BT)
+    if(WIN32)
+        target_link_libraries(MREmu windowsapp Bthprops)
+    endif()
+
+    target_compile_definitions(MREmu PRIVATE HOST_BT)
 endif()
 
 add_subdirectory (Device)

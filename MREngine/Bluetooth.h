@@ -4,10 +4,17 @@
 #include <cstdint>
 #include <string>
 #include <memory>
+#include <AppContext.h>
+#include <MREApi/Bluetooth.h>
 
 class IBluetooth {
 public:
 	virtual void init();
+
+	template<typename T>
+	void push_event(int phandle, T ev) {
+		AppContext::push_event(Event::bt_ev{ phandle, Event::btcm_ev{ ev } });
+	}
 
 	virtual vm_srv_bt_cm_power_status_enum get_power_status();
 
@@ -48,10 +55,10 @@ protected:
 	vm_srv_spp_security_level level;
 public:
 	int res_hd = -1;
-	
+
 	void push_event(VMUINT event, int ret, int conn_id = -1);
 
-	int push_spp(std::shared_ptr<class IBluetoothSpp> spp);
+	void push_event(VMUINT event, int ret, std::shared_ptr<class IBluetoothSpp> conn);
 
 	virtual int open(VMUINT evt_mask, void (*callback)(VMUINT evt, void* param, void* user_data), void* user_data);
 	
@@ -77,7 +84,7 @@ public:
 	virtual ~IBluetoothSppService() = default;
 };
 
-class IBluetoothSpp {
+class IBluetoothSpp : public std::enable_shared_from_this<IBluetoothSpp> {
 protected:
 	std::weak_ptr<IBluetoothSppService> serv;
 public:
@@ -87,6 +94,8 @@ public:
 
 	IBluetoothSpp(std::weak_ptr<IBluetoothSppService> serv);
 
+	void push_event(VMUINT event, int ret);
+
 	virtual int disconnect();
 
 	virtual int write(const void* buf, uint32_t size);
@@ -94,6 +103,8 @@ public:
 	virtual int read(void* buf, uint32_t size);
 
 	virtual int get_dev_addr(vm_srv_bt_cm_bt_addr* bt_addr);
+	
+	virtual int on_connect_ev();
 
 	virtual int accept(void* buf, uint32_t tx_size, uint32_t rx_size);
 

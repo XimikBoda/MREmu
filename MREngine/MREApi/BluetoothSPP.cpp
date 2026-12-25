@@ -5,7 +5,19 @@
 #include <vmbtspp.h>
 
 void MREApi::AppBT::proccess_spp_event(Event::btspp_ev ev) {
-	vm_srv_spp_event_cntx param = {ev.res_hd, ev.user_data, ev.ret, ev.conn_id};
+	int conn_id = -1;
+
+	if (auto* val = std::get_if<int>(&ev.conn))
+		conn_id = *val;
+	else if (auto* val = std::get_if<std::shared_ptr<IBluetoothSpp>>(&ev.conn)) {
+		conn_id = btspps.push(*val);
+		(*val)->conn_id = conn_id;
+
+		if (ev.event == VM_SRV_SPP_EVENT_CONNECT)
+			(*val)->on_connect_ev();
+	}
+
+	vm_srv_spp_event_cntx param = {ev.res_hd, ev.user_data, ev.ret, conn_id};
 	auto* app = AppContext::get_executing_app();
 
 	if (ev.callback)
