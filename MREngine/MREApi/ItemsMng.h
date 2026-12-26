@@ -17,7 +17,7 @@ public:
 			if (!vec[i].active) {
 				vec[i].el = el;
 				vec[i].active = true;
-				return i;
+				return i + (start_from_one ? 1 : 0);
 			}
 		vec.push_back({ el, true });
 		return vec.size() - 1 + (start_from_one ? 1 : 0);

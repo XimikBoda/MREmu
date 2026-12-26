@@ -63,6 +63,35 @@ TEST(Timer, DestroyingTimers) {
 	mrengine.appManager.start_local(true);
 }
 
+TEST(Timer, ReusingFreedSlot) {
+	MREngine mrengine(false);
+
+	auto entry = [] {
+		int t1 = vm_create_timer(60 * 60 * 60, [](int i) {});
+		int t2 = vm_create_timer(60 * 60 * 60, [](int i) {});
+		int t3 = vm_create_timer(60 * 60 * 60, [](int i) {});
+
+		EXPECT_EQ(vm_delete_timer(t2), 0);
+
+		int t4 = vm_create_timer(60 * 60 * 60, [](int i) {});
+		EXPECT_EQ(t4, t2);
+
+		EXPECT_EQ(vm_delete_timer(t1), 0);
+
+		int t5 = vm_create_timer(60 * 60 * 60, [](int i) {});
+		EXPECT_EQ(t5, t1);
+
+		EXPECT_EQ(vm_delete_timer(t3), 0);
+		EXPECT_EQ(vm_delete_timer(t4), 0);
+		EXPECT_EQ(vm_delete_timer(t5), 0);
+
+		vm_exit_app();
+	};
+
+	AppContext::push_event(Event::launch{ Event::native_app{entry, u8"Timer"} });
+	mrengine.appManager.start_local(true);
+}
+
 int DestroyingFromCallback_c = 0;
 TEST(Timer, DestroyingFromCallback) {
 	DestroyingFromCallback_c = 0;

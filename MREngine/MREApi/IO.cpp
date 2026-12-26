@@ -74,8 +74,8 @@ fs::path MREApi::find_el::next() {
 }
 
 MREApi::AppIO::~AppIO() {
-	for (int i = 0; i < files.size(); ++i)
-		if (files.is_active(i))
+	for (int i = 1; i <= files.size(); ++i)
+		if (files.is_active(i) && files[i])
 			fclose(files[i]);
 }
 
