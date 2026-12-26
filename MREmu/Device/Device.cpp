@@ -68,6 +68,8 @@ void Device::process_events() {
 		}	break;
 		}
 	}
+
+	keyboardControl.update();
 }
 
 void Device::update_size() {
