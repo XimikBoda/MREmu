@@ -37,9 +37,9 @@ public: // TODO make private
 	size_t segments_size;
 
 	State state = Runned; // todo
-	bool foreground = true; // todo
 
 	int phandle = -1;
+	int parent_phandle = -1;
 
 	std::u8string app_name;
 

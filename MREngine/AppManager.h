@@ -72,6 +72,8 @@ public:
 	void push_event(const Event::file_selector& ev);
 	void push_event(const Event::text_input& ev);
 
+	int send_message(int phandle, const Event::message& msg);
+
 	void flush_screen();
 
 	std::unique_lock<std::mutex> get_foreground_app_guard();
@@ -81,6 +83,7 @@ public:
 
 	App* get_app_by_phandle(int phandle);
 	App* get_app_by_mem_adr(size_t offset_mem);
+	int get_phandle_by_real_path(const fs::path& real_path);
 
 	App* set_executing_app_by_phandle(int phandle);
 	App* set_foreground_as_executing();

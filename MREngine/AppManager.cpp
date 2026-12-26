@@ -222,6 +222,7 @@ void AppManager::process_event(const Event::launch& ev) {
 		phandle_counter++;
 
 	app->phandle = app_phandle;
+	app->parent_phandle = ev.parent_phandle;
 	apps[app_phandle] = app;
 
 	set_executing_app_by_phandle(app_phandle);
@@ -330,6 +331,24 @@ void AppManager::process_event(const Event::text_input& ev) {
 
 			Memory::shared_free(str);
 		}
+}
+
+int AppManager::send_message(int phandle, const Event::message& msg) {
+	App* app = get_app_by_phandle(phandle);
+	if (!app)
+		return VM_PMNG_PROCESS_NO_EXISTS;
+
+	auto handler = app->system_callbacks.msg_proc;
+	if (!handler)
+		return 0;
+
+	int last_executing_app = executing_app;
+
+	executing_app = phandle;
+	int ret = app->run<true>(handler, msg.phandle_sender, msg.msg_id, msg.wparam, msg.lparam);
+	executing_app = last_executing_app;
+
+	return ret;
 }
 
 void AppManager::flush_screen() {
@@ -452,6 +471,20 @@ App* AppManager::get_app_by_mem_adr(size_t offset_mem) {
 	for (const auto& it : apps)
 		if (it.second->offset_mem == offset_mem)
 			return it.second.get();
+
+	return 0;
+}
+
+int AppManager::get_phandle_by_real_path(const fs::path& real_path) {
+	for (const auto& it : apps) {
+		const App* app = it.second.get();
+		if (app->state == App::HardClosing || app->real_path.empty())
+			continue;
+
+		std::error_code ec;
+		if (app->real_path == real_path || fs::equivalent(app->real_path, real_path, ec))
+			return it.first;
+	}
 
 	return 0;
 }
