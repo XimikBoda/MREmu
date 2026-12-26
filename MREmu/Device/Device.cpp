@@ -3,6 +3,7 @@
 #include <AppContext.h>
 #include <MREApi/IO.h>
 #include <atomic>
+#include <vector>
 
 std::atomic<int> g_screenRotation = {0};
 
@@ -17,8 +18,21 @@ Device::Device(sf::RenderWindow& win_device)
 }
 
 void Device::process_events() {
-	sf::Event event;
-	while (win.pollEvent(event)) {
+	std::vector<sf::Event> events;
+	sf::Event polled;
+	while (win.pollEvent(polled)) {
+		// A key arrives as KeyPressed, then TextEntered. The text goes first, so that a key that
+		// opens the text editor is not typed into it.
+		if (polled.type == sf::Event::TextEntered && events.size() && events.back().type == sf::Event::KeyPressed) {
+			if (polled.text.unicode == '\r' && events.back().key.control) // Ctrl+Enter, already '\n' on Windows
+				polled.text.unicode = '\n';
+			events.insert(events.end() - 1, polled);
+		}
+		else
+			events.push_back(polled);
+	}
+
+	for (sf::Event& event : events) {
 		keyboard.event(event);
 		if (enable_menubar)
 			menubar.event(event);

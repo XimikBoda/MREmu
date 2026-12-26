@@ -270,7 +270,8 @@ namespace NativeApps::Applet::TextInput {
 		}
 
 		void unicode_event(char16_t code) {
-			if (code == u'\b' || text.size() + 1 >= max_size)
+			bool control = (code < 0x20 && code != u'\n') || code == 0x7F; // Backspace, Enter, Escape, ...
+			if (control || text.size() + 1 >= max_size)
 				return;
 
 			if (input_method & VM_INPUT_METHOD_NUMERIC)
@@ -346,6 +347,7 @@ namespace NativeApps::Applet::TextInput {
 			[](std::u16string text, int sBeg, int sEnd, int cBeg, int cEnd) {
 				if (engine) {
 					input_p->ime_event(text, sBeg, sEnd, cBeg, cEnd);
+					engine->update();
 					engine->draw();
 				}
 			};
@@ -358,6 +360,7 @@ namespace NativeApps::Applet::TextInput {
 							return; 
 					
 						input_p->unicode_event(code);
+						engine->update(); // the soft key says Clear or Close
 						engine->draw();
 					}
 			};
