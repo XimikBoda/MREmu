@@ -103,6 +103,9 @@ bool Keyboard::event(sf::Event& event) {
 		}
 		return true;
 	}
+	case sf::Event::LostFocus: // the release of a held key goes to another window
+		kc.unpress_by_source(kc.Keyboard);
+		return true;
 	case sf::Event::MouseButtonPressed:
 		if (event.mouseButton.button == sf::Mouse::Button::Left)
 			kc.press_key(find_key_by_pos(event.mouseButton.x, event.mouseButton.y), kc.Mouse);

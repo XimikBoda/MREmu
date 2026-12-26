@@ -20,6 +20,8 @@ void KeyboardControl::update() {
 			pkey[i].tim.restart();
 			if (pkey[i].key_status < VM_KEY_EVENT_REPEAT)
 				pkey[i].key_status++;
+			if (pkey[i].key_code <= VM_KEY_QWERTY_MENU)
+				add_keyboard_event(pkey[i].key_status, pkey[i].key_code);
 		}
 }
 
