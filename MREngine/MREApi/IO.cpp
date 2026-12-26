@@ -276,11 +276,9 @@ VMINT vm_file_delete(const VMWSTR filename) {
 
 	std::error_code ec;
 
-	fs::remove(path);
-	
-	if (!ec)
+	if (fs::remove(path, ec))
 		return 0;
-	else 
+	else
 		return -1;
 }
 
@@ -462,7 +460,7 @@ VMINT vm_file_get_modify_time(const VMWSTR filename, vm_time_t* modify_time) {
 
 	std::tm* const pTInfo = std::localtime(&time);
 	modify_time->year = 1900 + pTInfo->tm_year;
-	modify_time->mon = pTInfo->tm_mon;
+	modify_time->mon = pTInfo->tm_mon + 1;
 	modify_time->day = pTInfo->tm_mday;
 	modify_time->hour = pTInfo->tm_hour;
 	modify_time->min = pTInfo->tm_min;
