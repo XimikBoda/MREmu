@@ -347,6 +347,7 @@ namespace NativeApps::Applet::TextInput {
 			[](std::u16string text, int sBeg, int sEnd, int cBeg, int cEnd) {
 				if (engine) {
 					input_p->ime_event(text, sBeg, sEnd, cBeg, cEnd);
+					engine->update();
 					engine->draw();
 				}
 			};
@@ -359,6 +360,7 @@ namespace NativeApps::Applet::TextInput {
 							return; 
 					
 						input_p->unicode_event(code);
+						engine->update(); // the soft key says Clear or Close
 						engine->draw();
 					}
 			};
